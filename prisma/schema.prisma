@@ -1,0 +1,72 @@
+// use prisma-8
+
+model User {
+  id           Uuid   @id @onCreate(uuid())
+  name         String
+  email        String @unique
+  passwordHash String
+  role         String @default("STUDENT")
+
+  createdAt DateTime @default(now())
+
+  studentCourses StudentCourse[]
+  quizAttempts QuizAttempt[]
+}
+
+model Course {
+  id          Uuid   @id @onCreate(uuid())
+  title       String
+  description String?
+
+  createdAt DateTime @default(now())
+
+  students StudentCourse[]
+  lessons  Lesson[]
+}
+
+model StudentCourse {
+  studentId Uuid
+  courseId  Uuid
+
+  assignedAt DateTime @default(now())
+
+  student User   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  course  Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@id([studentId, courseId])
+}
+
+model Lesson {
+  id          Uuid   @id @onCreate(uuid())
+  courseId    Uuid
+
+  title       String
+  order       Int
+  content     Json(storage: jsonb)
+
+  isPublished Boolean @default(false)
+  quizAttempts QuizAttempt[]
+  createdAt DateTime @default(now())
+  updatedAt temporal.UpdatedAt
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([courseId, order])
+  
+}
+
+model QuizAttempt {
+  id Uuid @id @onCreate(uuid())
+
+  studentId Uuid
+  lessonId  Uuid
+
+  score          Int
+  totalQuestions Int
+  answers        Json(storage: jsonb)
+
+  submittedAt DateTime @default(now())
+
+  student User   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  lesson  Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+}
