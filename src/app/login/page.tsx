@@ -38,7 +38,7 @@ export default function LoginPage() {
         if (session?.user?.role === "ADMIN") {
             router.push("/dashboard");
         } else if (session?.user?.role === "STUDENT") {
-            router.push("/students");
+            router.push("/student");
         } else {
             setError("Invalid user role");
             return;

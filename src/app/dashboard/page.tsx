@@ -17,6 +17,12 @@ const dashboardItems = [
         href: "/dashboard/students",
         icon: "👨‍🎓",
     },
+    {
+        title: "Exams",
+        description: "Create exams for lessons and assign them to students.",
+        href: "/dashboard/exams",
+        icon: "🎮",
+    },
 ];
 
 export default async function DashboardPage() {

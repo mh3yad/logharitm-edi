@@ -38,6 +38,18 @@ export default async function StudentDetailsPage({
 
     const lessons = await db.orm.public.Lesson.all();
 
+    const exams = await db.orm.public.Exam.all();
+
+    const examAttempts = await db.orm.public.ExamAttempt
+        .where({ studentId: id })
+        .all();
+
+    const examAssignments = (
+        await db.orm.public.ExamAssignment
+            .where({ studentId: id })
+            .all()
+    ).filter((assignment) => assignment.active);
+
     const assignedCourseIds = assignments.map(
         (assignment) => assignment.courseId
     );
@@ -175,6 +187,56 @@ export default async function StudentDetailsPage({
                                         <p className="text-sm text-gray-500">
                                             Submitted:{" "}
                                             {new Date(attempt.submittedAt).toLocaleString()}
+                                        </p>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    )}
+                </section>
+
+                <section className="bg-white p-6 rounded-xl shadow">
+                    <h2 className="text-xl font-bold mb-4">
+                        Exams ({examAssignments.length})
+                    </h2>
+
+                    {examAssignments.length === 0 ? (
+                        <p className="text-gray-600">
+                            No exams assigned yet.
+                        </p>
+                    ) : (
+                        <div className="space-y-3">
+                            {examAssignments.map((assignment) => {
+                                const exam = exams.find(
+                                    (item) => item.id === assignment.examId
+                                );
+
+                                const attempt = examAttempts.find(
+                                    (item) => item.examId === assignment.examId
+                                );
+
+                                const questions =
+                                    (exam?.content as { questions?: unknown[] } | undefined)
+                                        ?.questions?.length ?? 0;
+
+                                return (
+                                    <div
+                                        key={assignment.examId}
+                                        className="border rounded-lg p-4"
+                                    >
+                                        <a
+                                            href={`/dashboard/exams/${assignment.examId}`}
+                                            className="font-bold text-blue-600"
+                                        >
+                                            {exam?.title || "Unknown exam"}
+                                        </a>
+
+                                        <p className="mt-2 text-gray-600">
+                                            {attempt?.status === "COMPLETED"
+                                                ? `Completed · Score ${attempt.score} · ${attempt.correctCount} / ${questions} correct`
+                                                : attempt && attempt.currentIndex > 0
+                                                    ? `In progress (${attempt.currentIndex} / ${questions})`
+                                                    : "Not started"}
                                         </p>
                                     </div>
                                 );

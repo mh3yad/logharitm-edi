@@ -2,6 +2,7 @@ import { auth } from "@/../auth";
 import { redirect, notFound } from "next/navigation";
 import { db } from "@/lib/prisma";
 import { createLesson, publishLesson } from "./actions";
+import LessonExams from "@/app/dashboard/components/LessonExams";
 
 export const instant = false;
 
@@ -117,6 +118,8 @@ export default async function LessonsPage({
                                             </button>
                                         </form>
                                     )}
+
+                                    <LessonExams lessonId={lesson.id} />
                                 </div>
                             ))}
                         </div>

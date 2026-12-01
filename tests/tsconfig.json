@@ -1,0 +1,16 @@
+{
+    "extends": "../tsconfig.json",
+    "compilerOptions": {
+        "baseUrl": "..",
+        "noEmit": true,
+        "incremental": false,
+        "paths": {
+            "@/lib/prisma": ["tests/fake-db.ts"],
+            "@/../auth": ["tests/fake-auth.ts"],
+            "next/navigation": ["tests/fake-nav.ts"],
+            "@/*": ["src/*"]
+        }
+    },
+    "include": ["./**/*.ts"],
+    "exclude": []
+}

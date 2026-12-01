@@ -4,6 +4,7 @@ const links = [
     { label: "Dashboard", href: "/dashboard" },
     { label: "Courses", href: "/dashboard/courses" },
     { label: "Students", href: "/dashboard/students" },
+    { label: "Exams", href: "/dashboard/exams" },
     { label: "QuizResult", href: "/dashboard/quiz-results" },
 ];
 

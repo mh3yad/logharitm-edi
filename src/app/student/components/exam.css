@@ -1,0 +1,47 @@
+/* Everything is scoped under .lq so it can't leak into the rest of the app.
+   The Cairo font is loaded with next/font in student/exams/[id]/page.tsx (--font-cairo). */
+.lq{--bg:#f3efe6;--card:#fbf9f4;--tx:#2e3440;--mut:#6b7280;--ac:#3f7f8c;--gold:#c99a3f;--code:#2b313c;--codetx:#d8dee9;--r:#c4605b;--b:#4f7fb0;--y:#c99a3f;--g:#5f9a67;
+  background:var(--bg);color:var(--tx);font-family:var(--font-cairo),'Cairo',system-ui,sans-serif;min-height:100dvh;position:relative;overflow-x:hidden}
+@media (prefers-color-scheme:dark){.lq{--bg:#1c2128;--card:#252b34;--tx:#dde2ea;--mut:#98a2b3;--ac:#7fb8c4;--gold:#d9b36c;--code:#161b22;--codetx:#cdd6e0}}
+.lq *{box-sizing:border-box}
+.lq .app{max-width:900px;margin:0 auto;padding:14px 4vw 30px}
+.lq .box{background:var(--card);border-radius:22px;padding:22px;box-shadow:0 4px 20px #0002;border:1px solid #8883;text-align:center;margin-top:5vh}
+.lq .a{animation:lq-up .5s both}@keyframes lq-up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.lq h1{margin:6px 0;font-size:clamp(26px,6vw,44px);font-weight:900;color:var(--ac)}
+.lq h2{margin:6px 0;font-size:clamp(18px,3.5vw,28px);font-weight:900;color:var(--tx)}
+.lq p{margin:6px 0;line-height:1.7}.lq .mut{color:var(--mut)}
+.lq .logo{width:96px;height:96px;border-radius:20px;box-shadow:0 4px 16px #0004;animation:lq-fl 3s ease-in-out infinite;display:inline-block}
+@keyframes lq-fl{50%{transform:translateY(-8px)}}
+.lq button,.lq a.btn{font:900 18px var(--font-cairo),'Cairo',system-ui,sans-serif;border:0;border-radius:14px;padding:10px 26px;background:var(--ac);color:#fff;cursor:pointer;box-shadow:0 4px 0 #0003;display:inline-block;text-decoration:none}
+.lq button:active:not(:disabled),.lq a.btn:active{transform:translateY(3px);box-shadow:none}
+.lq button:disabled{cursor:default}
+.lq .nm{font-weight:900;font-size:clamp(38px,11vw,92px);line-height:1.3;background:linear-gradient(90deg,var(--ac),var(--gold),#b48ead,var(--ac));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:lq-sh 4s linear infinite,lq-pop .8s both;word-break:break-word}
+@keyframes lq-sh{to{background-position:-300% 0}}@keyframes lq-pop{from{transform:scale(.3);opacity:0}60%{transform:scale(1.12)}to{transform:none;opacity:1}}
+.lq .cd{font-size:90px;font-weight:900;color:var(--gold);animation:lq-pop .6s both}
+.lq .wave{font-size:50px;display:inline-block;animation:lq-wv 1s infinite}@keyframes lq-wv{50%{transform:rotate(20deg)}}
+.lq .hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.lq .chip{background:var(--card);border:1px solid #8883;border-radius:99px;padding:3px 14px;font-weight:700}
+.lq .tbar{height:12px;border-radius:9px;background:#8883;margin:10px 0;overflow:hidden}
+.lq .tbar i{display:block;height:100%;width:100%;background:var(--g);transition:width .1s linear,background .5s}
+.lq .qc{background:var(--card);border-radius:18px;padding:16px;text-align:center;border:1px solid #8883;position:relative}
+.lq .tn{position:absolute;top:-4px;inset-inline-start:10px;width:48px;height:48px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;font-weight:900;font-size:22px}
+.lq .tag{display:inline-block;font-size:13px;font-weight:700;background:var(--gold);color:#fff;border-radius:99px;padding:1px 12px}
+.lq pre{direction:ltr;text-align:left;background:var(--code);color:var(--codetx);padding:10px 16px;border-radius:12px;margin:8px 0 0;font:600 clamp(13px,2.2vw,18px)/1.7 ui-monospace,Consolas,monospace;overflow-x:auto}
+.lq .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+@media(max-width:520px){.lq .opts{grid-template-columns:1fr}}
+.lq .opt{display:flex;gap:10px;align-items:center;min-height:70px;text-align:start;font-size:clamp(15px,2.4vw,21px);border-radius:14px;color:#fff;text-shadow:0 1px 2px #0004;direction:ltr;justify-content:flex-start}
+.lq .opt.ar{direction:rtl}
+.lq .opt s{text-decoration:none;font-size:26px;flex:none}
+.lq .o0{background:var(--r)}.lq .o1{background:var(--b)}.lq .o2{background:var(--y)}.lq .o3{background:var(--g)}
+.lq .opt.dim{opacity:.35}.lq .opt.right{outline:5px solid var(--g);animation:lq-pop .5s}.lq .opt.wrong{outline:5px solid var(--r);animation:lq-sk .4s}
+@keyframes lq-sk{25%{transform:translateX(8px)}75%{transform:translateX(-8px)}}
+.lq .fb{margin-top:12px;padding:12px;border-radius:14px;text-align:center;font-weight:700;animation:lq-up .4s both}
+.lq .fb.ok{background:#5f9a6733}.lq .fb.no{background:#c4605b33}
+.lq .pts{font-size:30px;font-weight:900;color:var(--gold)}
+.lq .cert{border:3px solid var(--gold)}
+.lq .pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.lq .rank{font-size:clamp(22px,5vw,34px);font-weight:900;color:var(--gold)}
+.lq .sc{font-size:54px;font-weight:900}
+.lq .err{color:var(--r);font-weight:700}
+.lq .cf{position:fixed;top:-40px;font-size:26px;animation:lq-fall linear forwards;pointer-events:none;z-index:9}
+@keyframes lq-fall{to{transform:translateY(110vh) rotate(540deg)}}

@@ -1,6 +1,7 @@
 import { auth } from "@/../auth";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/prisma";
+import AssignedExams from "@/app/student/components/AssignedExams";
 
 export const instant = false;
 
@@ -54,6 +55,8 @@ export default async function StudentDashboard() {
                         ))}
                     </div>
                 )}
+
+                <AssignedExams studentId={session.user.id as string} />
             </div>
         </main>
     );

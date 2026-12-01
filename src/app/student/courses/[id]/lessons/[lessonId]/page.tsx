@@ -2,6 +2,7 @@ import { auth } from "@/../auth";
 import { redirect, notFound } from "next/navigation";
 import { db } from "@/lib/prisma";
 import QuizBlock from "@/app/student/components/QuizBlock";
+import LessonExamsList from "@/app/student/components/LessonExamsList";
 
 export const instant = false;
 
@@ -202,6 +203,11 @@ export default async function StudentLessonPage({
                         ))}
                     </section>
                 ))}
+
+                <LessonExamsList
+                    studentId={session.user.id as string}
+                    lessonId={lessonId}
+                />
 
             </div>
         </main>
