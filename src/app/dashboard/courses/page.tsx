@@ -1,38 +1,35 @@
-import { auth } from "@/../auth";
-import { redirect } from "next/navigation";
+import Link from "next/link";
 import { db } from "@/lib/prisma";
-import { createCourse } from "./actions";
+import { requireAdmin } from "@/lib/guards";
+import ConfirmDeleteButton from "@/app/dashboard/components/ConfirmDeleteButton";
+import CourseEditForm from "./CourseEditForm";
+import { createCourse, deleteCourse, updateCourse } from "./actions";
 
 export const instant = false;
 
 export default async function CoursesPage() {
-    const session = await auth();
+    await requireAdmin();
 
-    if (!session?.user || session.user.role !== "ADMIN") {
-        redirect("/login");
-    }
+    const [courses, lessons] = await Promise.all([
+        db.orm.public.Course.all(),
+        db.orm.public.Lesson.all(),
+    ]);
 
-    const courses = await db.orm.public.Course.all();
+    const sortedCourses = [...courses].sort((a, b) =>
+        a.title.localeCompare(b.title)
+    );
 
     return (
         <main className="min-h-screen bg-gray-100 p-8">
             <div className="max-w-5xl mx-auto space-y-8">
-
-                <h1 className="text-3xl font-bold">
-                    Courses
-                </h1>
+                <h1 className="text-3xl font-bold">Courses</h1>
 
                 <section className="bg-white p-6 rounded-xl shadow">
-                    <h2 className="text-xl font-bold mb-5">
-                        Add New Course
-                    </h2>
+                    <h2 className="text-xl font-bold mb-5">Add New Course</h2>
 
                     <form action={createCourse} className="space-y-4">
-
                         <div>
-                            <label className="block mb-2">
-                                Course Title
-                            </label>
+                            <label className="block mb-2">Course Title</label>
 
                             <input
                                 type="text"
@@ -44,9 +41,7 @@ export default async function CoursesPage() {
                         </div>
 
                         <div>
-                            <label className="block mb-2">
-                                Description
-                            </label>
+                            <label className="block mb-2">Description</label>
 
                             <textarea
                                 name="description"
@@ -62,51 +57,87 @@ export default async function CoursesPage() {
                         >
                             Create Course
                         </button>
-
                     </form>
                 </section>
 
                 <section>
                     <h2 className="text-xl font-bold mb-4">
-                        All Courses ({courses.length})
+                        All Courses ({sortedCourses.length})
                     </h2>
 
-                    {courses.length === 0 ? (
+                    {sortedCourses.length === 0 ? (
                         <p className="bg-white p-6 rounded-lg">
                             No courses found.
                         </p>
                     ) : (
                         <div className="grid gap-4">
-                            {courses.map((course) => (
-                                <div
-                                    key={course.id}
-                                    className="bg-white p-5 rounded-lg shadow"
-                                >
-                                    <div className="border rounded-lg p-4">
-                                        <h3 className="font-bold text-lg mb-3">
-                                            {course.title}
-                                        </h3>
+                            {sortedCourses.map((course) => {
+                                const lessonCount = lessons.filter(
+                                    (l) => l.courseId === course.id
+                                ).length;
 
-                                        <a
-                                            href={`/dashboard/courses/${course.id}/lessons`}
-                                            className="inline-block bg-blue-600 text-white px-4 py-2 rounded-lg"
-                                        >
-                                            Manage Lessons
-                                        </a>
+                                return (
+                                    <div
+                                        key={course.id}
+                                        className="bg-white p-5 rounded-lg shadow"
+                                    >
+                                        <div className="flex flex-wrap items-start justify-between gap-4">
+                                            <div>
+                                                <h3 className="font-bold text-xl">
+                                                    {course.title}
+                                                </h3>
+
+                                                <p className="text-gray-600 mt-1">
+                                                    {course.description ||
+                                                        "No description"}
+                                                </p>
+
+                                                <p className="text-xs text-gray-400 mt-1">
+                                                    {lessonCount}{" "}
+                                                    {lessonCount === 1
+                                                        ? "lesson"
+                                                        : "lessons"}{" "}
+                                                    · {course.id}
+                                                </p>
+                                            </div>
+
+                                            <div className="flex items-center gap-3">
+                                                <Link
+                                                    href={`/dashboard/courses/${course.id}/lessons`}
+                                                    className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700"
+                                                >
+                                                    Manage Lessons
+                                                </Link>
+
+                                                <form
+                                                    action={deleteCourse.bind(
+                                                        null,
+                                                        course.id
+                                                    )}
+                                                >
+                                                    <ConfirmDeleteButton
+                                                        confirmMessage={`Delete course "${course.title}" and all its lessons, exams, and enrollments?`}
+                                                    />
+                                                </form>
+                                            </div>
+                                        </div>
+
+                                        <CourseEditForm
+                                            action={updateCourse.bind(
+                                                null,
+                                                course.id
+                                            )}
+                                            initialTitle={course.title}
+                                            initialDescription={
+                                                course.description ?? ""
+                                            }
+                                        />
                                     </div>
-                                    <h3 className="text-xl font-bold">
-                                        {course.id}
-                                    </h3>
-
-                                    <p className="text-gray-600 mt-2">
-                                        {course.description || "No description"}
-                                    </p>
-                                </div>
-                            ))}
+                                );
+                            })}
                         </div>
                     )}
                 </section>
-
             </div>
         </main>
     );

@@ -1,5 +1,5 @@
-import { auth, signOut } from "@/../auth";
-import { redirect } from "next/navigation";
+import { signOut } from "@/../auth";
+import { requireAdmin } from "@/lib/guards";
 import Link from "next/link";
 
 export const instant = false;
@@ -10,50 +10,46 @@ const dashboardItems = [
         description: "Create and manage courses and lessons.",
         href: "/dashboard/courses",
         icon: "📚",
+        tint: "mm-tint-sky",
     },
     {
         title: "Students",
-        description: "Add students and manage their courses.",
+        description: "Add students, link parents, and manage courses.",
         href: "/dashboard/students",
         icon: "👨‍🎓",
+        tint: "mm-tint-violet",
+    },
+    {
+        title: "Parents",
+        description: "Create parent accounts and link them to students.",
+        href: "/dashboard/parents",
+        icon: "👪",
+        tint: "mm-tint-green",
     },
     {
         title: "Exams",
         description: "Create exams for lessons and assign them to students.",
         href: "/dashboard/exams",
         icon: "🎮",
+        tint: "mm-tint-orange",
     },
 ];
 
 export default async function DashboardPage() {
-    const session = await auth();
-
-    if (!session?.user) {
-        redirect("/login");
-    }
-
-    if (session.user.role !== "ADMIN") {
-        redirect("/login");
-    }
+    const admin = await requireAdmin();
 
     return (
-        <main className="min-h-screen bg-gray-100 p-8">
+        <main className="min-h-screen p-6 sm:p-8">
             <div className="max-w-5xl mx-auto space-y-8">
-
-                {/* Header */}
-                <div className="bg-white rounded-xl shadow p-8">
-                    <div className="flex justify-between items-center">
-                        <div>
-                            <h1 className="text-3xl font-bold mb-3">
+                <div className="mm-card p-6 sm:p-8">
+                    <div className="flex flex-wrap justify-between items-center gap-4">
+                        <div className="space-y-1.5">
+                            <span className="mm-eyebrow">Admin Control Center ⚡</span>
+                            <h1 className="text-3xl font-extrabold text-[var(--mm-ink)]">
                                 Logharitm Dashboard
                             </h1>
-
-                            <p className="text-gray-600">
-                                Welcome, {session.user.name}
-                            </p>
-
-                            <p className="text-sm text-gray-500 mt-1">
-                                Role: {session.user.role}
+                            <p className="text-[var(--mm-body-text)]">
+                                Welcome, {admin.name}
                             </p>
                         </div>
 
@@ -65,7 +61,7 @@ export default async function DashboardPage() {
                         >
                             <button
                                 type="submit"
-                                className="bg-red-600 text-white px-5 py-2 rounded-lg hover:bg-red-700"
+                                className="mm-btn-danger text-sm"
                             >
                                 Logout
                             </button>
@@ -73,10 +69,11 @@ export default async function DashboardPage() {
                     </div>
                 </div>
 
-                {/* Navigation */}
-                <section>
-                    <h2 className="text-2xl font-bold mb-5">
+                <section className="space-y-5">
+                    <h2 className="text-2xl font-extrabold text-[var(--mm-ink)]">
+                        <span className="text-[var(--mm-orange)]">{"{ "}</span>
                         Management
+                        <span className="text-[var(--mm-orange)]">{" }"}</span>
                     </h2>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -84,28 +81,31 @@ export default async function DashboardPage() {
                             <Link
                                 key={item.href}
                                 href={item.href}
-                                className="bg-white rounded-xl shadow p-6 hover:shadow-lg transition"
+                                className="mm-card p-6 hover:-translate-y-1 transition flex flex-col justify-between gap-4"
                             >
-                                <div className="text-4xl mb-4">
-                                    {item.icon}
+                                <div className="flex items-start gap-4">
+                                    <div
+                                        className={`${item.tint} w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0`}
+                                    >
+                                        {item.icon}
+                                    </div>
+                                    <div>
+                                        <h3 className="text-xl font-extrabold text-[var(--mm-ink)] mb-1">
+                                            {item.title}
+                                        </h3>
+                                        <p className="text-[var(--mm-body-text)] text-sm">
+                                            {item.description}
+                                        </p>
+                                    </div>
                                 </div>
 
-                                <h3 className="text-xl font-bold mb-2">
-                                    {item.title}
-                                </h3>
-
-                                <p className="text-gray-600">
-                                    {item.description}
-                                </p>
-
-                                <span className="inline-block mt-5 text-blue-600 font-medium">
+                                <span className="text-[var(--mm-teal-deep)] font-extrabold text-sm">
                                     Manage →
                                 </span>
                             </Link>
                         ))}
                     </div>
                 </section>
-
             </div>
         </main>
     );

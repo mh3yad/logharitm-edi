@@ -4,12 +4,12 @@ import { db } from "@/lib/prisma";
 export async function GET() {
     try {
         const users = await db.orm.public.User.all();
-        const attempts = await db.orm.public.QuizAttempt.all();
+        const exams = await db.orm.public.Exam.all();
 
         return NextResponse.json({
             connected: true,
             usersCount: users.length,
-            quizAttemptsCount: attempts.length,
+            examsCount: exams.length,
         });
     } catch (error) {
         console.error("Database connection error:", error);

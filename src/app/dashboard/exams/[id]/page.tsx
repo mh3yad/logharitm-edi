@@ -3,10 +3,15 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/guards";
 import { countQuestions } from "@/lib/exam-schema";
+import { getCourseLessonOptions, toDatetimeLocal } from "@/lib/admin-exams";
+import ConfirmDeleteButton from "@/app/dashboard/components/ConfirmDeleteButton";
+import ExamForm from "../ExamForm";
 import {
     assignCourseStudents,
+    deleteExam,
     resetAttempt,
     saveAssignments,
+    updateExam,
 } from "../actions";
 
 export const instant = false;
@@ -20,7 +25,10 @@ export default async function ExamDetailPage({
 
     const { id } = await params;
 
-    const exam = await db.orm.public.Exam.where({ id }).first();
+    const [exam, courseOptions] = await Promise.all([
+        db.orm.public.Exam.where({ id }).first(),
+        getCourseLessonOptions(),
+    ]);
 
     if (!exam) {
         notFound();
@@ -56,31 +64,69 @@ export default async function ExamDetailPage({
     return (
         <main className="min-h-screen bg-gray-100 p-8">
             <div className="max-w-5xl mx-auto space-y-6">
-                <div className="space-y-2">
-                    <div className="flex gap-4 text-sm">
-                        <Link
-                            href="/dashboard/exams"
-                            className="text-blue-600 hover:underline"
-                        >
-                            ← All exams
-                        </Link>
-
-                        {lesson && (
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div className="space-y-2">
+                        <div className="flex gap-4 text-sm">
                             <Link
-                                href={`/dashboard/courses/${lesson.courseId}/lessons/${lesson.id}/exams`}
+                                href="/dashboard/exams"
                                 className="text-blue-600 hover:underline"
                             >
-                                All exams of this lesson
+                                ← All exams
                             </Link>
-                        )}
+
+                            {lesson && (
+                                <Link
+                                    href={`/dashboard/courses/${lesson.courseId}/lessons/${lesson.id}/exams`}
+                                    className="text-blue-600 hover:underline"
+                                >
+                                    All exams of this lesson
+                                </Link>
+                            )}
+                        </div>
+
+                        <h1 className="text-3xl font-bold">{exam.title}</h1>
+
+                        <p className="text-gray-600">
+                            {course?.title ?? "Unknown course"} › {lesson?.title ?? "Unknown lesson"} · {total} questions
+                        </p>
                     </div>
 
-                    <h1 className="text-3xl font-bold">{exam.title}</h1>
+                    <div className="flex items-center gap-3">
+                        <Link
+                            href={`/dashboard/exams/${id}/edit`}
+                            className="border bg-white px-4 py-2 rounded-lg text-sm hover:bg-gray-50"
+                        >
+                            Edit Exam
+                        </Link>
 
-                    <p className="text-gray-600">
-                        {course?.title ?? "Unknown course"} › {lesson?.title ?? "Unknown lesson"} · {total} questions
-                    </p>
+                        <form action={deleteExam.bind(null, id)}>
+                            <ConfirmDeleteButton
+                                label="Delete Exam"
+                                confirmMessage={`Delete exam "${exam.title}" and all its assignments/attempts?`}
+                            />
+                        </form>
+                    </div>
                 </div>
+
+                <details className="bg-white p-6 rounded-xl shadow">
+                    <summary className="cursor-pointer text-xl font-bold select-none">
+                        Edit Exam (Inline)
+                    </summary>
+
+                    <div className="mt-4">
+                        <ExamForm
+                            courses={courseOptions}
+                            action={updateExam.bind(null, id)}
+                            submitLabel="Save Exam Changes"
+                            initialValues={{
+                                lessonId: exam.lessonId,
+                                title: exam.title,
+                                dueAt: toDatetimeLocal(exam.dueAt),
+                                json: JSON.stringify(exam.content, null, 2),
+                            }}
+                        />
+                    </div>
+                </details>
 
                 <form
                     action={saveAssignments.bind(null, id)}

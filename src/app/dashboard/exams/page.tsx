@@ -2,6 +2,8 @@ import Link from "next/link";
 import { db } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/guards";
 import { countQuestions } from "@/lib/exam-schema";
+import ConfirmDeleteButton from "@/app/dashboard/components/ConfirmDeleteButton";
+import { deleteExam } from "./actions";
 
 export const instant = false;
 
@@ -48,6 +50,7 @@ export default async function ExamsPage() {
                                         <th className="p-4">Questions</th>
                                         <th className="p-4">Assigned</th>
                                         <th className="p-4">Completed</th>
+                                        <th className="p-4">Actions</th>
                                     </tr>
                                 </thead>
 
@@ -91,6 +94,29 @@ export default async function ExamsPage() {
                                                             a.examId === exam.id &&
                                                             a.status === "COMPLETED"
                                                     ).length}
+                                                </td>
+
+                                                <td className="p-4">
+                                                    <div className="flex items-center gap-3">
+                                                        <Link
+                                                            href={`/dashboard/exams/${exam.id}/edit`}
+                                                            className="text-blue-600 text-sm hover:underline"
+                                                        >
+                                                            Edit
+                                                        </Link>
+
+                                                        <form
+                                                            action={deleteExam.bind(
+                                                                null,
+                                                                exam.id
+                                                            )}
+                                                        >
+                                                            <ConfirmDeleteButton
+                                                                confirmMessage={`Delete exam "${exam.title}" and all its assignments/attempts?`}
+                                                                className="text-red-600 text-sm hover:underline"
+                                                            />
+                                                        </form>
+                                                    </div>
                                                 </td>
                                             </tr>
                                         );

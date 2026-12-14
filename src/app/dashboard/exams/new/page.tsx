@@ -1,5 +1,5 @@
-import { db } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/guards";
+import { getCourseLessonOptions } from "@/lib/admin-exams";
 import ExamForm from "../ExamForm";
 
 export const instant = false;
@@ -11,22 +11,10 @@ export default async function NewExamPage({
 }) {
     await requireAdmin();
 
-    const { lessonId } = await searchParams;
-
-    const lessons = await db.orm.public.Lesson.all();
-    const courses = await db.orm.public.Course.all();
-
-    const courseOptions = [...courses]
-        .sort((a, b) => a.title.localeCompare(b.title))
-        .map((course) => ({
-            id: course.id,
-            title: course.title,
-            lessons: lessons
-                .filter((l) => l.courseId === course.id)
-                .sort((a, b) => a.order - b.order)
-                .map((l) => ({ id: l.id, title: `${l.order}. ${l.title}` })),
-        }))
-        .filter((c) => c.lessons.length > 0);
+    const [{ lessonId }, courseOptions] = await Promise.all([
+        searchParams,
+        getCourseLessonOptions(),
+    ]);
 
     return (
         <main className="min-h-screen bg-gray-100 p-8">

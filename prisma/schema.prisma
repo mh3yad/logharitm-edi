@@ -9,10 +9,11 @@ model User {
 
   createdAt DateTime @default(now())
 
-  studentCourses StudentCourse[]
-  quizAttempts QuizAttempt[]
+  studentCourses  StudentCourse[]
   examAssignments ExamAssignment[]
   examAttempts    ExamAttempt[]
+  parentChildren  ParentStudent[] @relation("ParentStudent_parent")
+  parentOf        ParentStudent[] @relation("ParentStudent_student")
 }
 
 model Course {
@@ -47,7 +48,7 @@ model Lesson {
   content     Json(storage: jsonb)
 
   isPublished Boolean @default(false)
-  quizAttempts QuizAttempt[]
+  youtubeUrl  String?
   exams        Exam[]
   createdAt DateTime @default(now())
   updatedAt temporal.UpdatedAt
@@ -57,23 +58,6 @@ model Lesson {
   @@unique([courseId, order])
   
 }
-
-model QuizAttempt {
-  id Uuid @id @onCreate(uuid())
-
-  studentId Uuid
-  lessonId  Uuid
-
-  score          Int
-  totalQuestions Int
-  answers        Json(storage: jsonb)
-
-  submittedAt DateTime @default(now())
-
-  student User   @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  lesson  Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
-}
-
 
 // ───────── Exams (game-style quizzes linked to a lesson) ─────────
 
@@ -85,6 +69,7 @@ model Exam {
   content Json(storage: jsonb)
 
   createdAt DateTime @default(now())
+  dueAt     DateTime @default(now())
 
   lesson      Lesson           @relation(fields: [lessonId], references: [id], onDelete: Cascade)
   assignments ExamAssignment[]
@@ -125,4 +110,15 @@ model ExamAttempt {
   student User @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
   @@unique([studentId, examId])
+}
+
+model ParentStudent {
+  parentId  Uuid
+  studentId Uuid
+  createdAt DateTime @default(now())
+
+  parent  User @relation("ParentStudent_parent", fields: [parentId], references: [id], onDelete: Cascade)
+  student User @relation("ParentStudent_student", fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@id([parentId, studentId])
 }

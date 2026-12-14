@@ -33,29 +33,11 @@ const noteBlock = z.object({
     content: z.string().min(1),
 }).strict();
 
-const quizQuestion = z.object({
-    question: z.string().min(1),
-    options: z.array(z.string()).min(2),
-    correctAnswer: z.number().int().min(0),
-    explanation: z.string().optional(),
-}).strict().refine(
-    (question) => question.correctAnswer < question.options.length,
-    {
-        message: "correctAnswer must match an existing option",
-    }
-);
-
-const quizBlock = z.object({
-    type: z.literal("quiz"),
-    questions: z.array(quizQuestion).min(1),
-}).strict();
-
 const lessonBlock = z.discriminatedUnion("type", [
     explanationBlock,
     codeBlock,
     interactiveBlock,
     noteBlock,
-    quizBlock,
 ]);
 
 const lessonSection = z.object({

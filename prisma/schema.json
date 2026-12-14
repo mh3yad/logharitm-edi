@@ -24,8 +24,8 @@
       "model": "Lesson",
       "namespace": "public"
     },
-    "QuizAttempt": {
-      "model": "QuizAttempt",
+    "ParentStudent": {
+      "model": "ParentStudent",
       "namespace": "public"
     },
     "StudentCourse": {
@@ -145,6 +145,16 @@
                   }
                 }
               },
+              "dueAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -222,6 +232,9 @@
                 },
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "dueAt": {
+                  "column": "dueAt"
                 },
                 "id": {
                   "column": "id"
@@ -560,6 +573,13 @@
                     "precision": 3
                   }
                 }
+              },
+              "youtubeUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -593,21 +613,6 @@
                   "model": "Exam",
                   "namespace": "public"
                 }
-              },
-              "quizAttempts": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "lessonId"
-                  ]
-                },
-                "to": {
-                  "model": "QuizAttempt",
-                  "namespace": "public"
-                }
               }
             },
             "storage": {
@@ -635,50 +640,18 @@
                 },
                 "updatedAt": {
                   "column": "updatedAt"
+                },
+                "youtubeUrl": {
+                  "column": "youtubeUrl"
                 }
               },
               "namespaceId": "public",
               "table": "Lesson"
             }
           },
-          "QuizAttempt": {
+          "ParentStudent": {
             "fields": {
-              "answers": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/jsonb@1",
-                  "kind": "scalar"
-                }
-              },
-              "id": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/uuid@1",
-                  "kind": "scalar"
-                }
-              },
-              "lessonId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/uuid@1",
-                  "kind": "scalar"
-                }
-              },
-              "score": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "studentId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/uuid@1",
-                  "kind": "scalar"
-                }
-              },
-              "submittedAt": {
+              "createdAt": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/timestamptz-date@1",
@@ -688,28 +661,35 @@
                   }
                 }
               },
-              "totalQuestions": {
+              "parentId": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/int4@1",
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "studentId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
               }
             },
             "relations": {
-              "lesson": {
+              "parent": {
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
                   "localFields": [
-                    "lessonId"
+                    "parentId"
                   ],
                   "targetFields": [
                     "id"
                   ]
                 },
                 "to": {
-                  "model": "Lesson",
+                  "model": "User",
                   "namespace": "public"
                 }
               },
@@ -732,30 +712,18 @@
             },
             "storage": {
               "fields": {
-                "answers": {
-                  "column": "answers"
+                "createdAt": {
+                  "column": "createdAt"
                 },
-                "id": {
-                  "column": "id"
-                },
-                "lessonId": {
-                  "column": "lessonId"
-                },
-                "score": {
-                  "column": "score"
+                "parentId": {
+                  "column": "parentId"
                 },
                 "studentId": {
                   "column": "studentId"
-                },
-                "submittedAt": {
-                  "column": "submittedAt"
-                },
-                "totalQuestions": {
-                  "column": "totalQuestions"
                 }
               },
               "namespaceId": "public",
-              "table": "QuizAttempt"
+              "table": "ParentStudent"
             }
           },
           "StudentCourse": {
@@ -914,7 +882,22 @@
                   "namespace": "public"
                 }
               },
-              "quizAttempts": {
+              "parentChildren": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "parentId"
+                  ]
+                },
+                "to": {
+                  "model": "ParentStudent",
+                  "namespace": "public"
+                }
+              },
+              "parentOf": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
@@ -925,7 +908,7 @@
                   ]
                 },
                 "to": {
-                  "model": "QuizAttempt",
+                  "model": "ParentStudent",
                   "namespace": "public"
                 }
               },
@@ -1026,6 +1009,18 @@
                   "nullable": false
                 },
                 "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "dueAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
                   "default": {
@@ -1419,6 +1414,11 @@
                   "typeParams": {
                     "precision": 3
                   }
+                },
+                "youtubeUrl": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 }
               },
               "foreignKeys": [
@@ -1467,34 +1467,9 @@
                 }
               ]
             },
-            "QuizAttempt": {
+            "ParentStudent": {
               "columns": {
-                "answers": {
-                  "codecId": "pg/jsonb@1",
-                  "dataType": "pg/jsonb",
-                  "nullable": false
-                },
-                "id": {
-                  "codecId": "pg/uuid@1",
-                  "dataType": "pg/uuid",
-                  "nullable": false
-                },
-                "lessonId": {
-                  "codecId": "pg/uuid@1",
-                  "dataType": "pg/uuid",
-                  "nullable": false
-                },
-                "score": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "nullable": false
-                },
-                "studentId": {
-                  "codecId": "pg/uuid@1",
-                  "dataType": "pg/uuid",
-                  "nullable": false
-                },
-                "submittedAt": {
+                "createdAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
                   "default": {
@@ -1506,24 +1481,29 @@
                     "precision": 3
                   }
                 },
-                "totalQuestions": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
+                "parentId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "studentId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "QuizAttempt_studentId_idx_bf255322"
+                    "name": "ParentStudent_parentId_idx_6a68f597"
                   },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
-                      "studentId"
+                      "parentId"
                     ],
                     "namespaceId": "public",
-                    "tableName": "QuizAttempt"
+                    "tableName": "ParentStudent"
                   },
                   "target": {
                     "columns": [
@@ -1535,46 +1515,47 @@
                 },
                 {
                   "index": {
-                    "name": "QuizAttempt_lessonId_idx_e358970d"
+                    "name": "ParentStudent_studentId_idx_bf255322"
                   },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
-                      "lessonId"
+                      "studentId"
                     ],
                     "namespaceId": "public",
-                    "tableName": "QuizAttempt"
+                    "tableName": "ParentStudent"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "Lesson"
+                    "tableName": "User"
                   }
                 }
               ],
               "indexes": [
                 {
                   "columns": [
-                    "lessonId"
+                    "parentId"
                   ],
-                  "name": "QuizAttempt_lessonId_idx_e358970d",
-                  "prefix": "QuizAttempt_lessonId_idx",
+                  "name": "ParentStudent_parentId_idx_6a68f597",
+                  "prefix": "ParentStudent_parentId_idx",
                   "unique": false
                 },
                 {
                   "columns": [
                     "studentId"
                   ],
-                  "name": "QuizAttempt_studentId_idx_bf255322",
-                  "prefix": "QuizAttempt_studentId_idx",
+                  "name": "ParentStudent_studentId_idx_bf255322",
+                  "prefix": "ParentStudent_studentId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
                 "columns": [
-                  "id"
+                  "parentId",
+                  "studentId"
                 ]
               },
               "uniques": []
@@ -1737,10 +1718,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "ff2308d50c8bfd6579f8ee58a181d5fc7a7fa332d1cc96a6d0e4c52a3d25f344"
+    "storageHash": "ddd43629e1357e6203e20b9c477df35c9058ce909d7d5145a235cf2c210b8a73"
   },
   "execution": {
-    "executionHash": "5990736f6aca07f17d98e78a03362a7abf4bd354da002bb0a2bf68daa64b9044",
+    "executionHash": "46f37391c1179a0c6d44c790995477df040ab7a780bedde228f0196be97f99cc",
     "mutations": {
       "defaults": [
         {
@@ -1805,17 +1786,6 @@
           "ref": {
             "entry": "Lesson",
             "field": "updatedAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "uuidv4",
-            "kind": "generator"
-          },
-          "ref": {
-            "entry": "QuizAttempt",
-            "field": "id",
             "namespace": "public"
           }
         },

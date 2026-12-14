@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'ff2308d50c8bfd6579f8ee58a181d5fc7a7fa332d1cc96a6d0e4c52a3d25f344'>;
+  StorageHashBase<'ddd43629e1357e6203e20b9c477df35c9058ce909d7d5145a235cf2c210b8a73'>;
 export type ExecutionHash =
-  ExecutionHashBase<'5990736f6aca07f17d98e78a03362a7abf4bd354da002bb0a2bf68daa64b9044'>;
+  ExecutionHashBase<'46f37391c1179a0c6d44c790995477df040ab7a780bedde228f0196be97f99cc'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -316,6 +316,7 @@ export namespace Models {
   export type public_Exam = {
     content: FieldOutputTypes['public']['Exam']['content'];
     createdAt: FieldOutputTypes['public']['Exam']['createdAt'];
+    dueAt: FieldOutputTypes['public']['Exam']['dueAt'];
     id: FieldOutputTypes['public']['Exam']['id'];
     lessonId: FieldOutputTypes['public']['Exam']['lessonId'];
     title: FieldOutputTypes['public']['Exam']['title'];
@@ -359,22 +360,18 @@ export namespace Models {
     order: FieldOutputTypes['public']['Lesson']['order'];
     title: FieldOutputTypes['public']['Lesson']['title'];
     updatedAt: FieldOutputTypes['public']['Lesson']['updatedAt'];
+    youtubeUrl: FieldOutputTypes['public']['Lesson']['youtubeUrl'];
     course: public_Course;
     exams: public_Exam[];
-    quizAttempts: public_QuizAttempt[];
-    readonly [RelationKeys]?: 'course' | 'exams' | 'quizAttempts';
+    readonly [RelationKeys]?: 'course' | 'exams';
   };
-  export type public_QuizAttempt = {
-    answers: FieldOutputTypes['public']['QuizAttempt']['answers'];
-    id: FieldOutputTypes['public']['QuizAttempt']['id'];
-    lessonId: FieldOutputTypes['public']['QuizAttempt']['lessonId'];
-    score: FieldOutputTypes['public']['QuizAttempt']['score'];
-    studentId: FieldOutputTypes['public']['QuizAttempt']['studentId'];
-    submittedAt: FieldOutputTypes['public']['QuizAttempt']['submittedAt'];
-    totalQuestions: FieldOutputTypes['public']['QuizAttempt']['totalQuestions'];
-    lesson: public_Lesson;
+  export type public_ParentStudent = {
+    createdAt: FieldOutputTypes['public']['ParentStudent']['createdAt'];
+    parentId: FieldOutputTypes['public']['ParentStudent']['parentId'];
+    studentId: FieldOutputTypes['public']['ParentStudent']['studentId'];
+    parent: public_User;
     student: public_User;
-    readonly [RelationKeys]?: 'lesson' | 'student';
+    readonly [RelationKeys]?: 'parent' | 'student';
   };
   export type public_StudentCourse = {
     assignedAt: FieldOutputTypes['public']['StudentCourse']['assignedAt'];
@@ -393,10 +390,11 @@ export namespace Models {
     role: FieldOutputTypes['public']['User']['role'];
     examAssignments: public_ExamAssignment[];
     examAttempts: public_ExamAttempt[];
-    quizAttempts: public_QuizAttempt[];
+    parentChildren: public_ParentStudent[];
+    parentOf: public_ParentStudent[];
     studentCourses: public_StudentCourse[];
     readonly [RelationKeys]?:
-      'examAssignments' | 'examAttempts' | 'quizAttempts' | 'studentCourses';
+      'examAssignments' | 'examAttempts' | 'parentChildren' | 'parentOf' | 'studentCourses';
   };
 }
 
@@ -407,7 +405,7 @@ export declare const models: {
     ExamAssignment: Models.public_ExamAssignment;
     ExamAttempt: Models.public_ExamAttempt;
     Lesson: Models.public_Lesson;
-    QuizAttempt: Models.public_QuizAttempt;
+    ParentStudent: Models.public_ParentStudent;
     StudentCourse: Models.public_StudentCourse;
     User: Models.public_User;
   };
@@ -474,6 +472,14 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly dueAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: false;
@@ -800,6 +806,12 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
+                readonly youtubeUrl: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [{ readonly columns: readonly ['courseId', 'order'] }];
@@ -826,29 +838,19 @@ type ContractBase = Omit<
                 },
               ];
             };
-            readonly QuizAttempt: {
+            readonly ParentStudent: {
               columns: {
-                readonly answers: {
-                  readonly dataType: 'pg/jsonb';
-                  readonly codecId: 'pg/jsonb@1';
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
-                readonly id: {
+                readonly parentId: {
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly lessonId: {
-                  readonly dataType: 'pg/uuid';
-                  readonly codecId: 'pg/uuid@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly score: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -858,33 +860,19 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly submittedAt: {
-                  readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly nullable: false;
-                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
-                  readonly typeParams: { readonly precision: 3 };
-                  readonly many: false;
-                };
-                readonly totalQuestions: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
               };
-              primaryKey: { readonly columns: readonly ['id'] };
+              primaryKey: { readonly columns: readonly ['parentId', 'studentId'] };
               uniques: readonly [];
               indexes: readonly [
                 {
-                  readonly name: 'QuizAttempt_lessonId_idx_e358970d';
-                  readonly prefix: 'QuizAttempt_lessonId_idx';
-                  readonly columns: readonly ['lessonId'];
+                  readonly name: 'ParentStudent_parentId_idx_6a68f597';
+                  readonly prefix: 'ParentStudent_parentId_idx';
+                  readonly columns: readonly ['parentId'];
                   readonly unique: false;
                 },
                 {
-                  readonly name: 'QuizAttempt_studentId_idx_bf255322';
-                  readonly prefix: 'QuizAttempt_studentId_idx';
+                  readonly name: 'ParentStudent_studentId_idx_bf255322';
+                  readonly prefix: 'ParentStudent_studentId_idx';
                   readonly columns: readonly ['studentId'];
                   readonly unique: false;
                 },
@@ -893,8 +881,8 @@ type ContractBase = Omit<
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'QuizAttempt';
-                    readonly columns: readonly ['studentId'];
+                    readonly tableName: 'ParentStudent';
+                    readonly columns: readonly ['parentId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
@@ -905,12 +893,12 @@ type ContractBase = Omit<
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'QuizAttempt';
-                    readonly columns: readonly ['lessonId'];
+                    readonly tableName: 'ParentStudent';
+                    readonly columns: readonly ['studentId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Lesson';
+                    readonly tableName: 'User';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -1054,9 +1042,9 @@ type ContractBase = Omit<
       readonly model: 'ExamAttempt';
     };
     readonly Lesson: { readonly namespace: 'public' & NamespaceId; readonly model: 'Lesson' };
-    readonly QuizAttempt: {
+    readonly ParentStudent: {
       readonly namespace: 'public' & NamespaceId;
-      readonly model: 'QuizAttempt';
+      readonly model: 'ParentStudent';
     };
     readonly StudentCourse: {
       readonly namespace: 'public' & NamespaceId;
@@ -1140,6 +1128,14 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly dueAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
@@ -1195,6 +1191,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly content: { readonly column: 'content' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly dueAt: { readonly column: 'dueAt' };
                 readonly id: { readonly column: 'id' };
                 readonly lessonId: { readonly column: 'lessonId' };
                 readonly title: { readonly column: 'title' };
@@ -1399,6 +1396,10 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly youtubeUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
             };
             readonly relations: {
               readonly course: {
@@ -1421,17 +1422,6 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['lessonId'];
                 };
               };
-              readonly quizAttempts: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'QuizAttempt';
-                };
-                readonly cardinality: '1:N';
-                readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['lessonId'];
-                };
-              };
             };
             readonly storage: {
               readonly table: 'Lesson';
@@ -1445,32 +1435,13 @@ type ContractBase = Omit<
                 readonly order: { readonly column: 'order' };
                 readonly title: { readonly column: 'title' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly youtubeUrl: { readonly column: 'youtubeUrl' };
               };
             };
           };
-          readonly QuizAttempt: {
+          readonly ParentStudent: {
             readonly fields: {
-              readonly answers: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
-              };
-              readonly id: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
-              };
-              readonly lessonId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
-              };
-              readonly score: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly studentId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
-              };
-              readonly submittedAt: {
+              readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
@@ -1478,21 +1449,22 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
-              readonly totalQuestions: {
+              readonly parentId: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly studentId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
             };
             readonly relations: {
-              readonly lesson: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'Lesson';
-                };
+              readonly parent: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['lessonId'];
+                  readonly localFields: readonly ['parentId'];
                   readonly targetFields: readonly ['id'];
                 };
               };
@@ -1507,16 +1479,12 @@ type ContractBase = Omit<
               };
             };
             readonly storage: {
-              readonly table: 'QuizAttempt';
+              readonly table: 'ParentStudent';
               readonly namespaceId: 'public';
               readonly fields: {
-                readonly answers: { readonly column: 'answers' };
-                readonly id: { readonly column: 'id' };
-                readonly lessonId: { readonly column: 'lessonId' };
-                readonly score: { readonly column: 'score' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly parentId: { readonly column: 'parentId' };
                 readonly studentId: { readonly column: 'studentId' };
-                readonly submittedAt: { readonly column: 'submittedAt' };
-                readonly totalQuestions: { readonly column: 'totalQuestions' };
               };
             };
           };
@@ -1626,10 +1594,21 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['studentId'];
                 };
               };
-              readonly quizAttempts: {
+              readonly parentChildren: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'QuizAttempt';
+                  readonly model: 'ParentStudent';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['parentId'];
+                };
+              };
+              readonly parentOf: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ParentStudent';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -1748,14 +1727,6 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'Lesson';
             readonly field: 'updatedAt';
-            readonly namespace: 'public';
-          };
-        },
-        {
-          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
-          readonly ref: {
-            readonly entry: 'QuizAttempt';
-            readonly field: 'id';
             readonly namespace: 'public';
           };
         },

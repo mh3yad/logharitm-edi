@@ -1,7 +1,17 @@
-import { auth } from "@/../auth";
-import { redirect, notFound } from "next/navigation";
+import Link from "next/link";
+import { notFound } from "next/navigation";
 import { db } from "@/lib/prisma";
-import { assignCourse } from "./actions";
+import { requireAdmin } from "@/lib/guards";
+import ConfirmDeleteButton from "@/app/dashboard/components/ConfirmDeleteButton";
+import { EditUserForm } from "@/app/dashboard/components/UserAccountForms";
+import {
+    assignCourse,
+    deleteStudentFromDetail,
+    linkParent,
+    unassignCourse,
+    unlinkParent,
+    updateStudent,
+} from "./actions";
 
 export const instant = false;
 
@@ -10,11 +20,7 @@ export default async function StudentDetailsPage({
 }: {
     params: Promise<{ id: string }>;
 }) {
-    const session = await auth();
-
-    if (!session?.user || session.user.role !== "ADMIN") {
-        redirect("/login");
-    }
+    await requireAdmin();
 
     const { id } = await params;
 
@@ -26,52 +32,149 @@ export default async function StudentDetailsPage({
         notFound();
     }
 
-    const assignments = await db.orm.public.StudentCourse
-        .where({ studentId: id })
-        .all();
+    const [
+        allUsers,
+        parentLinks,
+        assignments,
+        courses,
+        exams,
+        examAttempts,
+        rawExamAssignments,
+    ] = await Promise.all([
+        db.orm.public.User.all(),
+        db.orm.public.ParentStudent.where({ studentId: id }).all(),
+        db.orm.public.StudentCourse.where({ studentId: id }).all(),
+        db.orm.public.Course.all(),
+        db.orm.public.Exam.all(),
+        db.orm.public.ExamAttempt.where({ studentId: id }).all(),
+        db.orm.public.ExamAssignment.where({ studentId: id }).all(),
+    ]);
 
-    const courses = await db.orm.public.Course.all();
+    const examAssignments = rawExamAssignments.filter((a) => a.active);
 
-    const attempts = await db.orm.public.QuizAttempt
-        .where({ studentId: id })
-        .all();
+    const assignedCourseIds = new Set(assignments.map((a) => a.courseId));
+    const availableCourses = courses.filter((c) => !assignedCourseIds.has(c.id));
 
-    const lessons = await db.orm.public.Lesson.all();
-
-    const exams = await db.orm.public.Exam.all();
-
-    const examAttempts = await db.orm.public.ExamAttempt
-        .where({ studentId: id })
-        .all();
-
-    const examAssignments = (
-        await db.orm.public.ExamAssignment
-            .where({ studentId: id })
-            .all()
-    ).filter((assignment) => assignment.active);
-
-    const assignedCourseIds = assignments.map(
-        (assignment) => assignment.courseId
-    );
-
-    const availableCourses = courses.filter(
-        (course) => !assignedCourseIds.includes(course.id)
-    );
-
-    const assignCourseAction = assignCourse.bind(null, id);
+    const linkedParentIds = new Set(parentLinks.map((l) => l.parentId));
+    const parents = allUsers
+        .filter((u) => u.role === "PARENT")
+        .sort((a, b) => a.name.localeCompare(b.name));
+    const linkedParents = parents.filter((p) => linkedParentIds.has(p.id));
+    const availableParents = parents.filter((p) => !linkedParentIds.has(p.id));
 
     return (
         <main className="min-h-screen bg-gray-100 p-8">
             <div className="max-w-5xl mx-auto space-y-8">
+                <section className="flex flex-wrap items-start justify-between gap-4">
+                    <div>
+                        <Link
+                            href="/dashboard/students"
+                            className="text-blue-600 hover:underline text-sm"
+                        >
+                            ← All students
+                        </Link>
 
-                <section>
-                    <h1 className="text-3xl font-bold mb-2">
-                        {student.name}
-                    </h1>
+                        <h1 className="text-3xl font-bold mt-2 mb-1">
+                            {student.name}
+                        </h1>
 
-                    <p className="text-gray-600">
-                        {student.email}
-                    </p>
+                        <p className="text-gray-600">
+                            {student.email}
+                        </p>
+                    </div>
+
+                    <form action={deleteStudentFromDetail.bind(null, id)}>
+                        <ConfirmDeleteButton
+                            label="Delete Student"
+                            confirmMessage={`Delete student "${student.name}" and all their attempts/enrollments?`}
+                        />
+                    </form>
+                </section>
+
+                <section className="bg-white p-6 rounded-xl shadow">
+                    <h2 className="text-xl font-bold mb-4">
+                        Edit Student
+                    </h2>
+
+                    <EditUserForm
+                        action={updateStudent.bind(null, id)}
+                        initialName={student.name}
+                        initialEmail={student.email}
+                        submitLabel="Save Student"
+                    />
+                </section>
+
+                <section className="bg-white p-6 rounded-xl shadow space-y-4">
+                    <h2 className="text-xl font-bold">
+                        Parents ({linkedParents.length})
+                    </h2>
+
+                    {availableParents.length > 0 && (
+                        <form
+                            action={linkParent.bind(null, id)}
+                            className="flex gap-3"
+                        >
+                            <select
+                                name="parentId"
+                                required
+                                className="flex-1 border rounded-lg p-3"
+                            >
+                                <option value="">Select a parent to link</option>
+                                {availableParents.map((parent) => (
+                                    <option key={parent.id} value={parent.id}>
+                                        {parent.name} ({parent.email})
+                                    </option>
+                                ))}
+                            </select>
+
+                            <button
+                                type="submit"
+                                className="bg-blue-600 text-white px-5 py-3 rounded-lg hover:bg-blue-700"
+                            >
+                                Link Parent
+                            </button>
+                        </form>
+                    )}
+
+                    {linkedParents.length === 0 ? (
+                        <p className="text-gray-600">No parents linked yet.</p>
+                    ) : (
+                        <div className="space-y-2">
+                            {linkedParents.map((parent) => (
+                                <div
+                                    key={parent.id}
+                                    className="border rounded-lg p-4 flex items-center justify-between gap-4"
+                                >
+                                    <div>
+                                        <Link
+                                            href={`/dashboard/parents/${parent.id}`}
+                                            className="font-bold text-blue-600 hover:underline"
+                                        >
+                                            {parent.name}
+                                        </Link>
+                                        <p className="text-sm text-gray-600">
+                                            {parent.email}
+                                        </p>
+                                    </div>
+
+                                    <form
+                                        action={unlinkParent.bind(
+                                            null,
+                                            id,
+                                            parent.id
+                                        )}
+                                    >
+                                        <button
+                                            type="submit"
+                                            className="text-red-600 text-sm hover:underline"
+                                        >
+                                            Unlink
+                                        </button>
+                                    </form>
+                                </div>
+                            ))}
+                        </div>
+                    )}
                 </section>
 
                 <section className="bg-white p-6 rounded-xl shadow">
@@ -85,7 +188,7 @@ export default async function StudentDetailsPage({
                         </p>
                     ) : (
                         <form
-                            action={assignCourseAction}
+                            action={assignCourse.bind(null, id)}
                             className="flex gap-3"
                         >
                             <select
@@ -133,61 +236,26 @@ export default async function StudentDetailsPage({
                                 return (
                                     <div
                                         key={assignment.courseId}
-                                        className="border rounded-lg p-4"
+                                        className="border rounded-lg p-4 flex items-center justify-between gap-4"
                                     >
                                         <h3 className="font-bold">
                                             {course?.title || "Unknown course"}
                                         </h3>
-                                    </div>
-                                );
-                            })}
-                        </div>
-                    )}
-                </section>
-                
-                <section className="bg-white p-6 rounded-xl shadow">
-                    <h2 className="text-xl font-bold mb-4">
-                        Quiz Results ({attempts.length})
-                    </h2>
 
-                    {attempts.length === 0 ? (
-                        <p className="text-gray-600">
-                            No quiz attempts yet.
-                        </p>
-                    ) : (
-                        <div className="space-y-3">
-                            {attempts.map((attempt) => {
-                                const lesson = lessons.find(
-                                    (item) => item.id === attempt.lessonId
-                                );
-
-                                const course = lesson
-                                    ? courses.find(
-                                        (item) => item.id === lesson.courseId
-                                    )
-                                    : undefined;
-
-                                return (
-                                    <div
-                                        key={attempt.id}
-                                        className="border rounded-lg p-4"
-                                    >
-                                        <h3 className="font-bold">
-                                            {lesson?.title || "Unknown lesson"}
-                                        </h3>
-
-                                        <p className="text-gray-600">
-                                            {course?.title || "Unknown course"}
-                                        </p>
-
-                                        <p className="mt-2 font-semibold">
-                                            Score: {attempt.score} / {attempt.totalQuestions}
-                                        </p>
-
-                                        <p className="text-sm text-gray-500">
-                                            Submitted:{" "}
-                                            {new Date(attempt.submittedAt).toLocaleString()}
-                                        </p>
+                                        <form
+                                            action={unassignCourse.bind(
+                                                null,
+                                                id,
+                                                assignment.courseId
+                                            )}
+                                        >
+                                            <button
+                                                type="submit"
+                                                className="text-red-600 text-sm hover:underline"
+                                            >
+                                                Unassign
+                                            </button>
+                                        </form>
                                     </div>
                                 );
                             })}

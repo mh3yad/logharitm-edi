@@ -1,45 +1,29 @@
 "use server";
 
-import { auth } from "@/../auth";
 import { redirect } from "next/navigation";
-import { db } from "@/lib/prisma";
-import bcrypt from "bcryptjs";
+import { requireAdmin } from "@/lib/guards";
+import {
+    type ActionState,
+    createUserByRole,
+    deleteUserByRole,
+} from "@/lib/admin-users";
 
-export async function createStudent(formData: FormData) {
-    const session = await auth();
+export async function createStudent(
+    _prev: ActionState,
+    formData: FormData
+): Promise<ActionState> {
+    await requireAdmin();
 
-    if (!session?.user || session.user.role !== "ADMIN") {
-        redirect("/login");
+    const result = await createUserByRole("STUDENT", formData);
+    if ("error" in result) {
+        return { error: result.error };
     }
 
-    const name = formData.get("name")?.toString().trim();
-    const email = formData.get("email")?.toString().trim().toLowerCase();
-    const password = formData.get("password")?.toString();
+    redirect("/dashboard/students");
+}
 
-    if (!name || !email || !password) {
-        throw new Error("All fields are required");
-    }
-
-    if (password.length < 6) {
-        throw new Error("Password must be at least 6 characters");
-    }
-
-    const existingUser = await db.orm.public.User
-        .where({ email })
-        .first();
-
-    if (existingUser) {
-        throw new Error("Email already exists");
-    }
-
-    const passwordHash = await bcrypt.hash(password, 12);
-
-    await db.orm.public.User.create({
-        name,
-        email,
-        passwordHash,
-        role: "STUDENT",
-    });
-
+export async function deleteStudent(studentId: string) {
+    await requireAdmin();
+    await deleteUserByRole(studentId, "STUDENT");
     redirect("/dashboard/students");
 }

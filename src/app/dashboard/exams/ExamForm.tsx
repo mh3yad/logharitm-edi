@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { createExam } from "./actions";
 import CourseLessonSelect from "./CourseLessonSelect";
+import JsonBlueprint from "@/app/dashboard/components/JsonBlueprint";
 
 const SAMPLE = `{
   "title": "كويز while loop",
@@ -38,34 +39,72 @@ type Course = {
     lessons: { id: string; title: string }[];
 };
 
+type ExamFormAction = (
+    prev: { error?: string },
+    formData: FormData
+) => Promise<{ error?: string }>;
+
 export default function ExamForm({
     courses,
     defaultLessonId,
+    action = createExam,
+    submitLabel = "Create Exam",
+    redirectTo,
+    initialValues,
 }: {
     courses: Course[];
     defaultLessonId?: string;
+    action?: ExamFormAction;
+    submitLabel?: string;
+    redirectTo?: string;
+    initialValues?: {
+        lessonId: string;
+        title: string;
+        dueAt: string;
+        json: string;
+    };
 }) {
-    const [state, action, pending] = useActionState(
-        createExam,
+    const [state, formAction, pending] = useActionState(
+        action,
         {} as { error?: string }
     );
 
     return (
-        <form action={action} className="space-y-4">
+        <form action={formAction} className="space-y-4">
+            {redirectTo && (
+                <input type="hidden" name="redirectTo" value={redirectTo} />
+            )}
+
             <CourseLessonSelect
                 courses={courses}
-                defaultLessonId={defaultLessonId}
+                defaultLessonId={initialValues?.lessonId ?? defaultLessonId}
             />
 
-            <div>
-                <label className="block mb-2 font-medium">
-                    Title (optional — defaults to the JSON title, then the lesson title)
-                </label>
+            <div className="grid gap-4 md:grid-cols-2">
+                <div>
+                    <label className="block mb-2 font-medium">
+                        Title (optional — defaults to the JSON title, then the lesson title)
+                    </label>
 
-                <input
-                    name="title"
-                    className="w-full border rounded-lg p-3"
-                />
+                    <input
+                        name="title"
+                        defaultValue={initialValues?.title ?? ""}
+                        className="mm-input"
+                    />
+                </div>
+
+                <div>
+                    <label className="block mb-2 font-medium">
+                        Due Date (optional)
+                    </label>
+
+                    <input
+                        name="dueAt"
+                        type="datetime-local"
+                        defaultValue={initialValues?.dueAt ?? ""}
+                        className="mm-input"
+                    />
+                </div>
             </div>
 
             <div>
@@ -79,15 +118,16 @@ export default function ExamForm({
                     rows={16}
                     dir="ltr"
                     spellCheck={false}
+                    defaultValue={initialValues?.json ?? ""}
                     placeholder="Paste exam JSON here..."
-                    className="w-full border rounded-lg p-4 font-mono text-sm"
+                    className="mm-input font-mono text-sm"
                 />
             </div>
 
             {state.error && (
                 <p
                     dir="ltr"
-                    className="bg-red-50 text-red-700 text-sm rounded-lg p-3"
+                    className="bg-[#fce8e6] text-[#c93b32] text-sm font-bold rounded-xl p-3"
                 >
                     {state.error}
                 </p>
@@ -96,43 +136,36 @@ export default function ExamForm({
             <button
                 type="submit"
                 disabled={pending}
-                className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                className="mm-btn-primary text-sm"
             >
-                {pending ? "Saving..." : "Create Exam"}
+                {pending ? "Saving..." : submitLabel}
             </button>
 
-            <details className="border rounded-lg p-4 text-sm">
-                <summary className="cursor-pointer font-medium">
-                    JSON format &amp; example
-                </summary>
-
-                <ul className="my-3 list-disc pl-5 space-y-1 text-gray-600">
-                    <li>
-                        <code>type</code>: <code>mcq</code> | <code>tf</code> | <code>code</code>
-                    </li>
-                    <li>
-                        <code>mcq</code> / <code>code</code>: 2–4 <code>options</code>,{" "}
-                        <code>answer</code> = 0-based index of the correct option
-                        (options are shuffled for students)
-                    </li>
-                    <li>
-                        <code>tf</code>: <code>answer</code> is <code>true</code> or <code>false</code>
-                    </li>
-                    <li>
-                        <code>code</code>: also needs <code>code</code> (use ____ for the blank)
-                    </li>
-                    <li>
-                        <code>timers</code> are seconds per question type (optional)
-                    </li>
-                </ul>
-
-                <pre
-                    dir="ltr"
-                    className="bg-gray-100 rounded-lg p-4 text-xs overflow-x-auto"
-                >
-                    {SAMPLE}
-                </pre>
-            </details>
+            <JsonBlueprint
+                title="Questions JSON Blueprint & Example"
+                sample={SAMPLE}
+                notes={
+                    <ul className="list-disc pl-5 space-y-1">
+                        <li>
+                            <code>type</code>: <code>mcq</code> | <code>tf</code> | <code>code</code>
+                        </li>
+                        <li>
+                            <code>mcq</code> / <code>code</code>: 2–4 <code>options</code>,{" "}
+                            <code>answer</code> = 0-based index of the correct option
+                            (options are shuffled for students)
+                        </li>
+                        <li>
+                            <code>tf</code>: <code>answer</code> is <code>true</code> or <code>false</code>
+                        </li>
+                        <li>
+                            <code>code</code>: also needs <code>code</code> (use ____ for the blank)
+                        </li>
+                        <li>
+                            <code>timers</code> are seconds per question type (optional, 5–300)
+                        </li>
+                    </ul>
+                }
+            />
         </form>
     );
 }

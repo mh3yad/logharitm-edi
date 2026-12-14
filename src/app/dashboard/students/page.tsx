@@ -1,27 +1,24 @@
-import { auth } from "@/../auth";
-import { redirect } from "next/navigation";
+import Link from "next/link";
 import { db } from "@/lib/prisma";
-import { createStudent } from "./actions";
+import { requireAdmin } from "@/lib/guards";
+import ConfirmDeleteButton from "@/app/dashboard/components/ConfirmDeleteButton";
+import { CreateUserForm } from "@/app/dashboard/components/UserAccountForms";
+import { createStudent, deleteStudent } from "./actions";
 
 export const instant = false;
 
 export default async function StudentsPage() {
-    const session = await auth();
-
-    if (!session?.user || session.user.role !== "ADMIN") {
-        redirect("/login");
-    }
+    await requireAdmin();
 
     const users = await db.orm.public.User.all();
 
-    const students = users.filter(
-        (user) => user.role === "STUDENT"
-    );
+    const students = users
+        .filter((user) => user.role === "STUDENT")
+        .sort((a, b) => a.name.localeCompare(b.name));
 
     return (
         <main className="min-h-screen bg-gray-100 p-8">
             <div className="max-w-5xl mx-auto space-y-8">
-
                 <h1 className="text-3xl font-bold">
                     Students ({students.length})
                 </h1>
@@ -31,38 +28,10 @@ export default async function StudentsPage() {
                         Add New Student
                     </h2>
 
-                    <form action={createStudent} className="space-y-4">
-                        <input
-                            name="name"
-                            required
-                            placeholder="Student Name"
-                            className="w-full border rounded-lg p-3"
-                        />
-
-                        <input
-                            name="email"
-                            type="email"
-                            required
-                            placeholder="Email"
-                            className="w-full border rounded-lg p-3"
-                        />
-
-                        <input
-                            name="password"
-                            type="password"
-                            required
-                            minLength={6}
-                            placeholder="Password"
-                            className="w-full border rounded-lg p-3"
-                        />
-
-                        <button
-                            type="submit"
-                            className="bg-blue-600 text-white px-6 py-3 rounded-lg"
-                        >
-                            Create Student
-                        </button>
-                    </form>
+                    <CreateUserForm
+                        action={createStudent}
+                        roleLabel="Student"
+                    />
                 </section>
 
                 <section>
@@ -70,27 +39,54 @@ export default async function StudentsPage() {
                         All Students
                     </h2>
 
-                    <div className="grid gap-4">
-                        {students.map((student) => (
-                            <div
-                                key={student.id}
-                                className="bg-white p-5 rounded-lg shadow"
-                            >
-                                <a
-                                    href={`/dashboard/students/${student.id}`}
-                                    className="text-xl font-bold text-blue-600"
+                    {students.length === 0 ? (
+                        <p className="bg-white p-6 rounded-lg text-gray-600">
+                            No students found.
+                        </p>
+                    ) : (
+                        <div className="grid gap-4">
+                            {students.map((student) => (
+                                <div
+                                    key={student.id}
+                                    className="bg-white p-5 rounded-lg shadow flex flex-wrap items-center justify-between gap-4"
                                 >
-                                    {student.name}
-                                </a>
+                                    <div>
+                                        <Link
+                                            href={`/dashboard/students/${student.id}`}
+                                            className="text-xl font-bold text-blue-600 hover:underline"
+                                        >
+                                            {student.name}
+                                        </Link>
 
-                                <p className="text-gray-600">
-                                    {student.email}
-                                </p>
-                            </div>
-                        ))}
-                    </div>
+                                        <p className="text-gray-600">
+                                            {student.email}
+                                        </p>
+                                    </div>
+
+                                    <div className="flex items-center gap-3">
+                                        <Link
+                                            href={`/dashboard/students/${student.id}`}
+                                            className="border px-4 py-2 rounded-lg text-sm hover:bg-gray-50"
+                                        >
+                                            Edit / Manage
+                                        </Link>
+
+                                        <form
+                                            action={deleteStudent.bind(
+                                                null,
+                                                student.id
+                                            )}
+                                        >
+                                            <ConfirmDeleteButton
+                                                confirmMessage={`Delete student "${student.name}" and all their attempts/enrollments?`}
+                                            />
+                                        </form>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
                 </section>
-
             </div>
         </main>
     );

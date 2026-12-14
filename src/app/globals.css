@@ -1,26 +1,156 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --mm-orange: #ff6b3d;
+  --mm-orange-deep: #f45a2a;
+  --mm-orange-bg: #ff7444;
+  --mm-teal: #1fa8c9;
+  --mm-teal-deep: #1696b4;
+  --mm-ink: #2b2a28;
+  --mm-body-text: #736e68;
+  --mm-muted: #8a8178;
+  --mm-bg: #faf3ec;
+  --mm-soft: #fdeee4;
+  --mm-line: #efe5db;
+  --mm-code: #2b313c;
+  --mm-card-shadow: 0 18px 45px rgba(184, 142, 108, 0.13);
+  --mm-font: var(--font-cairo), "Cairo", ui-sans-serif, system-ui, sans-serif;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --color-background: var(--mm-bg);
+  --color-foreground: var(--mm-ink);
+  --font-sans: var(--mm-font);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+body.mm-body {
+  background: var(--mm-bg);
+  color: var(--mm-ink);
+  font-family: var(--mm-font);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Megaminds Academy shared UI primitives */
+.mm-card {
+  background: #ffffff;
+  border: 1px solid var(--mm-line);
+  border-radius: 22px;
+  box-shadow: var(--mm-card-shadow);
+}
+
+.mm-card-soft {
+  background: var(--mm-soft);
+  border: 1px solid var(--mm-line);
+  border-radius: 22px;
+}
+
+.mm-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--mm-orange);
+  font-weight: 800;
+  font-size: 0.85rem;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: #ffecde;
+  box-shadow: 0 6px 18px rgba(196, 120, 70, 0.12);
+}
+
+.mm-btn-primary,
+.mm-btn-secondary,
+.mm-btn-ghost,
+.mm-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 800;
+  border-radius: 14px;
+  padding: 10px 20px;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mm-btn-primary {
+  background: var(--mm-orange);
+  color: #ffffff;
+  border: none;
+  box-shadow: 0 5px 0 rgba(255, 107, 61, 0.25);
+}
+.mm-btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: var(--mm-orange-deep);
+  box-shadow: 0 10px 22px rgba(255, 107, 61, 0.3);
+}
+.mm-btn-primary:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.mm-btn-secondary {
+  background: var(--mm-teal);
+  color: #ffffff;
+  border: none;
+  box-shadow: 0 5px 0 rgba(31, 168, 201, 0.25);
+}
+.mm-btn-secondary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: var(--mm-teal-deep);
+  box-shadow: 0 10px 22px rgba(31, 168, 201, 0.3);
+}
+
+.mm-btn-ghost {
+  background: #ffffff;
+  color: var(--mm-ink);
+  border: 1.5px solid var(--mm-line);
+}
+.mm-btn-ghost:hover:not(:disabled) {
+  border-color: var(--mm-orange);
+  color: var(--mm-orange);
+}
+
+.mm-btn-danger {
+  background: #fce8e6;
+  color: #c93b32;
+  border: 1px solid #f5c6c2;
+}
+.mm-btn-danger:hover:not(:disabled) {
+  background: #e05248;
+  color: #ffffff;
+}
+
+.mm-input {
+  width: 100%;
+  background: #fffcf9;
+  color: var(--mm-ink);
+  border: 1.5px solid var(--mm-line);
+  border-radius: 12px;
+  padding: 10px 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.mm-input:focus {
+  outline: none;
+  border-color: var(--mm-teal);
+  box-shadow: 0 0 0 3px rgba(31, 168, 201, 0.16);
+}
+
+.mm-tint-sky { background: #e4f1fa; color: #1696b4; }
+.mm-tint-violet { background: #ece6f8; color: #7a5bc7; }
+.mm-tint-green { background: #e5f3e6; color: #369957; }
+.mm-tint-orange { background: #fce7dc; color: #f45a2a; }
+
+@keyframes mm-float {
+  50% { transform: translateY(-7px); }
+}
+.mm-float {
+  animation: mm-float 3.5s ease-in-out infinite;
+}
+
+@keyframes mm-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+.mm-rise {
+  animation: mm-rise 0.35s ease both;
 }

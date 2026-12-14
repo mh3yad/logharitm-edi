@@ -27,7 +27,7 @@ export default function CourseLessonSelect({
     const lessons = courses.find((c) => c.id === courseId)?.lessons ?? [];
 
     const selectClass =
-        "w-full border rounded-lg p-3 bg-white disabled:bg-gray-100";
+        "mm-input disabled:bg-[var(--mm-soft)]";
 
     return (
         <div className="space-y-4">

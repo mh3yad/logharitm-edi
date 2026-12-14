@@ -1,50 +1,67 @@
 "use server";
 
-import { auth } from "@/../auth";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/prisma";
-import { lessonSchema } from "@/lib/lesson-schema";
+import { requireAdmin } from "@/lib/guards";
+import { lessonSchema, type LessonData } from "@/lib/lesson-schema";
+import type { ActionState } from "@/lib/admin-users";
 
-export async function createLesson(
-    courseId: string,
-    formData: FormData
-) {
-    const session = await auth();
-
-    if (!session?.user || session.user.role !== "ADMIN") {
-        redirect("/login");
-    }
-
-    const jsonContent = formData.get("content")?.toString();
-
-    if (!jsonContent) {
-        throw new Error("Lesson JSON is required");
-    }
-
-    let parsedJson;
+function parseLessonJson(
+    jsonContent: string
+): { ok: true; data: LessonData } | { ok: false; error: string } {
+    let parsedJson: unknown;
 
     try {
-        parsedJson = JSON.parse(jsonContent);
+        parsedJson = JSON.parse(
+            jsonContent
+                .trim()
+                .replace(/^```(?:json)?/i, "")
+                .replace(/```$/, "")
+                .trim()
+        );
     } catch {
-        throw new Error("Invalid JSON format");
+        return { ok: false, error: "Invalid JSON format." };
     }
 
     const validation = lessonSchema.safeParse(parsedJson);
-
     if (!validation.success) {
-        throw new Error(
-            validation.error.issues
-                .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
-                .join("\n")
-        );
+        return {
+            ok: false,
+            error: validation.error.issues
+                .slice(0, 5)
+                .map(
+                    (issue) =>
+                        `${issue.path.join(".") || "root"}: ${issue.message}`
+                )
+                .join(" | "),
+        };
     }
 
-    const course = await db.orm.public.Course
-        .where({ id: courseId })
-        .first();
+    return { ok: true, data: validation.data };
+}
 
+export async function createLesson(
+    courseId: string,
+    _prev: ActionState,
+    formData: FormData
+): Promise<ActionState> {
+    await requireAdmin();
+
+    const jsonContent = formData.get("content")?.toString() ?? "";
+    const youtubeUrl = formData.get("youtubeUrl")?.toString().trim() || null;
+
+    if (!jsonContent.trim()) {
+        return { error: "Lesson JSON is required." };
+    }
+
+    const parsed = parseLessonJson(jsonContent);
+    if (!parsed.ok) {
+        return { error: parsed.error };
+    }
+
+    const course = await db.orm.public.Course.where({ id: courseId }).first();
     if (!course) {
-        throw new Error("Course not found");
+        return { error: "Course not found." };
     }
 
     const existingLessons = await db.orm.public.Lesson
@@ -58,25 +75,91 @@ export async function createLesson(
 
     await db.orm.public.Lesson.create({
         courseId,
-        title: validation.data.title,
+        title: parsed.data.title,
         order: nextOrder,
-        content: JSON.parse(JSON.stringify(validation.data)),
+        youtubeUrl,
+        content: JSON.parse(JSON.stringify(parsed.data)),
         isPublished: false,
     });
 
     redirect(`/dashboard/courses/${courseId}/lessons`);
 }
 
-export async function publishLesson(lessonId: string, courseId: string) {
-    const session = await auth();
+export async function updateLesson(
+    lessonId: string,
+    courseId: string,
+    _prev: ActionState,
+    formData: FormData
+): Promise<ActionState> {
+    await requireAdmin();
 
-    if (!session?.user || session.user.role !== "ADMIN") {
-        redirect("/login");
+    const lesson = await db.orm.public.Lesson
+        .where({ id: lessonId, courseId })
+        .first();
+
+    if (!lesson) {
+        return { error: "Lesson not found." };
     }
+
+    const titleInput = formData.get("title")?.toString().trim() ?? "";
+    const orderRaw = Number(formData.get("order")?.toString() ?? lesson.order);
+    const youtubeUrl = formData.get("youtubeUrl")?.toString().trim() || null;
+    const isPublished = formData.get("isPublished") === "on";
+    const jsonContent = formData.get("content")?.toString() ?? "";
+
+    if (!Number.isInteger(orderRaw) || orderRaw < 1) {
+        return { error: "Order must be a positive integer." };
+    }
+
+    const parsed = parseLessonJson(jsonContent);
+    if (!parsed.ok) {
+        return { error: parsed.error };
+    }
+
+    if (orderRaw !== lesson.order) {
+        const siblings = await db.orm.public.Lesson.where({ courseId }).all();
+        if (siblings.some((s) => s.id !== lessonId && s.order === orderRaw)) {
+            return {
+                error: `Order ${orderRaw} is already used by another lesson in this course.`,
+            };
+        }
+    }
+
+    await db.orm.public.Lesson.where({ id: lessonId }).update({
+        title: titleInput || parsed.data.title,
+        order: orderRaw,
+        youtubeUrl,
+        isPublished,
+        content: JSON.parse(JSON.stringify(parsed.data)),
+    });
+
+    redirect(`/dashboard/courses/${courseId}/lessons`);
+}
+
+export async function setLessonPublished(
+    lessonId: string,
+    courseId: string,
+    isPublished: boolean
+) {
+    await requireAdmin();
 
     await db.orm.public.Lesson
         .where({ id: lessonId })
-        .update({ isPublished: true });
+        .update({ isPublished });
+
+    redirect(`/dashboard/courses/${courseId}/lessons`);
+}
+
+export async function deleteLesson(lessonId: string, courseId: string) {
+    await requireAdmin();
+
+    const existing = await db.orm.public.Lesson
+        .where({ id: lessonId, courseId })
+        .first();
+
+    if (existing) {
+        await db.orm.public.Lesson.where({ id: lessonId }).delete();
+    }
 
     redirect(`/dashboard/courses/${courseId}/lessons`);
 }

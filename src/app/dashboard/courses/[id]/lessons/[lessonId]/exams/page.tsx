@@ -38,7 +38,10 @@ export default async function LessonExamsPage({
                 </h1>
 
                 <section className="bg-white p-6 rounded-xl shadow">
-                    <LessonExams lessonId={lesson.id} />
+                    <LessonExams
+                        lessonId={lesson.id}
+                        redirectTo={`/dashboard/courses/${id}/lessons/${lessonId}/exams`}
+                    />
                 </section>
             </div>
         </main>

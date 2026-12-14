@@ -3,7 +3,6 @@ import { db } from "@/lib/prisma";
 
 /**
  * Student lesson page: the exams of THIS lesson that were assigned to THIS student.
- * Usage: <LessonExamsList studentId={session.user.id} lessonId={lessonId} />
  */
 export default async function LessonExamsList({
     studentId,
@@ -31,30 +30,52 @@ export default async function LessonExamsList({
         .all();
 
     return (
-        <section dir="rtl" className="bg-white rounded-xl p-6 shadow space-y-3">
-            <h2 className="text-2xl font-bold">امتحانات الدرس</h2>
+        <section dir="rtl" className="mm-card p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-2xl font-extrabold text-[var(--mm-ink)]">
+                    🎮 تحديات الدرس ده
+                </h2>
+                <span className="mm-eyebrow">ورّينا شطارتك! ⚡</span>
+            </div>
 
-            {mine.map((exam) => {
-                const attempt = attempts.find((a) => a.examId === exam.id);
+            <div className="space-y-3">
+                {mine.map((exam) => {
+                    const attempt = attempts.find((a) => a.examId === exam.id);
+                    const done = attempt?.status === "COMPLETED";
 
-                return (
-                    <Link
-                        key={exam.id}
-                        href={`/student/exams/${exam.id}`}
-                        className="flex items-center justify-between border rounded-lg p-4 hover:shadow"
-                    >
-                        <span className="font-bold">🎮 {exam.title}</span>
+                    return (
+                        <Link
+                            key={exam.id}
+                            href={
+                                done
+                                    ? "/student/exams/finished"
+                                    : `/student/exams/${exam.id}`
+                            }
+                            className="flex flex-wrap items-center justify-between gap-3 border border-[var(--mm-line)] bg-[#fffcf9] rounded-2xl p-4 hover:border-[var(--mm-orange)] transition"
+                        >
+                            <span className="font-extrabold text-[var(--mm-ink)]">
+                                🎯 {exam.title}
+                            </span>
 
-                        <span className="text-sm">
-                            {attempt?.status === "COMPLETED"
-                                ? `✅ ${attempt.score} نقطة`
-                                : attempt && attempt.currentIndex > 0
-                                    ? "⏳ كمّل"
-                                    : "🚀 ابدأ"}
-                        </span>
-                    </Link>
-                );
-            })}
+                            <span
+                                className={
+                                    done
+                                        ? "mm-tint-green text-xs font-extrabold px-3 py-1.5 rounded-full"
+                                        : attempt && attempt.currentIndex > 0
+                                          ? "mm-tint-orange text-xs font-extrabold px-3 py-1.5 rounded-full"
+                                          : "mm-btn-primary text-xs py-2 px-4"
+                                }
+                            >
+                                {done
+                                    ? `✅ خلصت (${attempt.score} نقطة) · في المخلّصة 🏆`
+                                    : attempt && attempt.currentIndex > 0
+                                      ? "⏳ كمّل من حيث وقفت"
+                                      : "ابدأ التحدي 🚀"}
+                            </span>
+                        </Link>
+                    );
+                })}
+            </div>
         </section>
     );
 }

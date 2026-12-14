@@ -28,3 +28,19 @@ export async function requireStudent() {
 
     return { id: user.id, name: user.name ?? "" };
 }
+
+/** Parent-only pages and actions. */
+export async function requireParent() {
+    const session = await auth();
+    const user = session?.user;
+
+    if (!user?.id) {
+        redirect("/login");
+    }
+
+    if (user.role !== "PARENT") {
+        redirect(user.role === "ADMIN" ? "/dashboard" : "/student");
+    }
+
+    return { id: user.id, name: user.name ?? "" };
+}
