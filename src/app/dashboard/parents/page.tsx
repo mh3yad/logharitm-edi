@@ -20,14 +20,14 @@ export default async function ParentsPage() {
         .sort((a, b) => a.name.localeCompare(b.name));
 
     return (
-        <main className="min-h-screen bg-gray-100 p-8">
+        <main className="min-h-screen p-6 sm:p-8">
             <div className="max-w-5xl mx-auto space-y-8">
-                <h1 className="text-3xl font-bold">
+                <h1 className="text-3xl font-extrabold text-[var(--mm-ink)]">
                     Parents ({parents.length})
                 </h1>
 
-                <section className="bg-white p-6 rounded-xl shadow">
-                    <h2 className="text-xl font-bold mb-5">
+                <section className="mm-card p-6">
+                    <h2 className="text-xl font-extrabold mb-5">
                         Add New Parent
                     </h2>
 
@@ -38,12 +38,12 @@ export default async function ParentsPage() {
                 </section>
 
                 <section>
-                    <h2 className="text-xl font-bold mb-4">
+                    <h2 className="text-xl font-extrabold mb-4">
                         All Parents
                     </h2>
 
                     {parents.length === 0 ? (
-                        <p className="bg-white p-6 rounded-lg text-gray-600">
+                        <p className="mm-card p-6 text-[var(--mm-muted)]">
                             No parents found.
                         </p>
                     ) : (
@@ -56,17 +56,17 @@ export default async function ParentsPage() {
                                 return (
                                     <div
                                         key={parent.id}
-                                        className="bg-white p-5 rounded-lg shadow flex flex-wrap items-center justify-between gap-4"
+                                        className="mm-card p-5 flex flex-wrap items-center justify-between gap-4"
                                     >
                                         <div>
                                             <Link
                                                 href={`/dashboard/parents/${parent.id}`}
-                                                className="text-xl font-bold text-blue-600 hover:underline"
+                                                className="text-xl font-extrabold text-[var(--mm-teal-deep)] hover:underline"
                                             >
                                                 {parent.name}
                                             </Link>
 
-                                            <p className="text-gray-600">
+                                            <p className="text-[var(--mm-body-text)]">
                                                 {parent.email} · {childCount} linked{" "}
                                                 {childCount === 1
                                                     ? "student"
@@ -77,7 +77,7 @@ export default async function ParentsPage() {
                                         <div className="flex items-center gap-3">
                                             <Link
                                                 href={`/dashboard/parents/${parent.id}`}
-                                                className="border px-4 py-2 rounded-lg text-sm hover:bg-gray-50"
+                                                className="mm-btn-ghost text-sm py-2 px-4"
                                             >
                                                 Edit / Manage
                                             </Link>

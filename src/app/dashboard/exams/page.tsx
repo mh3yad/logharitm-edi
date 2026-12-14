@@ -22,28 +22,28 @@ export default async function ExamsPage() {
     );
 
     return (
-        <main className="min-h-screen bg-gray-100 p-8">
+        <main className="min-h-screen p-6 sm:p-8">
             <div className="max-w-5xl mx-auto space-y-6">
                 <div className="flex items-center justify-between">
-                    <h1 className="text-3xl font-bold">
+                    <h1 className="text-3xl font-extrabold text-[var(--mm-ink)]">
                         Exams ({exams.length})
                     </h1>
 
                     <Link
                         href="/dashboard/exams/new"
-                        className="bg-blue-600 text-white px-5 py-3 rounded-lg hover:bg-blue-700"
+                        className="mm-btn-primary text-sm"
                     >
                         + New Exam
                     </Link>
                 </div>
 
-                <section className="bg-white rounded-xl shadow overflow-hidden">
+                <section className="mm-card overflow-hidden">
                     {sorted.length === 0 ? (
-                        <p className="p-6 text-gray-600">No exams yet.</p>
+                        <p className="p-6 text-[var(--mm-muted)]">No exams yet.</p>
                     ) : (
                         <div className="overflow-x-auto">
                             <table className="w-full text-left">
-                                <thead className="bg-gray-50">
+                                <thead className="bg-[var(--mm-soft)] text-[var(--mm-ink)]">
                                     <tr>
                                         <th className="p-4">Exam</th>
                                         <th className="p-4">Course › Lesson</th>

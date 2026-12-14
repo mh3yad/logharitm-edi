@@ -17,11 +17,13 @@ export default async function NewExamPage({
     ]);
 
     return (
-        <main className="min-h-screen bg-gray-100 p-8">
+        <main className="min-h-screen p-6 sm:p-8">
             <div className="max-w-3xl mx-auto space-y-6">
-                <h1 className="text-3xl font-bold">New Exam</h1>
+                <h1 className="text-3xl font-extrabold text-[var(--mm-ink)]">
+                    New Exam
+                </h1>
 
-                <section className="bg-white p-6 rounded-xl shadow">
+                <section className="mm-card p-6">
                     <ExamForm
                         courses={courseOptions}
                         defaultLessonId={lessonId}

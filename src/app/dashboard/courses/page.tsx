@@ -20,40 +20,46 @@ export default async function CoursesPage() {
     );
 
     return (
-        <main className="min-h-screen bg-gray-100 p-8">
+        <main className="min-h-screen p-6 sm:p-8">
             <div className="max-w-5xl mx-auto space-y-8">
-                <h1 className="text-3xl font-bold">Courses</h1>
+                <h1 className="text-3xl font-extrabold text-[var(--mm-ink)]">
+                    Courses
+                </h1>
 
-                <section className="bg-white p-6 rounded-xl shadow">
-                    <h2 className="text-xl font-bold mb-5">Add New Course</h2>
+                <section className="mm-card p-6">
+                    <h2 className="text-xl font-extrabold mb-5">Add New Course</h2>
 
                     <form action={createCourse} className="space-y-4">
                         <div>
-                            <label className="block mb-2">Course Title</label>
+                            <label className="block mb-2 font-bold text-sm text-[var(--mm-body-text)]">
+                                Course Title
+                            </label>
 
                             <input
                                 type="text"
                                 name="title"
                                 required
                                 placeholder="Example: JavaScript Basics"
-                                className="w-full border rounded-lg p-3"
+                                className="mm-input"
                             />
                         </div>
 
                         <div>
-                            <label className="block mb-2">Description</label>
+                            <label className="block mb-2 font-bold text-sm text-[var(--mm-body-text)]">
+                                Description
+                            </label>
 
                             <textarea
                                 name="description"
                                 rows={3}
                                 placeholder="Course description..."
-                                className="w-full border rounded-lg p-3"
+                                className="mm-input"
                             />
                         </div>
 
                         <button
                             type="submit"
-                            className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700"
+                            className="mm-btn-primary text-sm"
                         >
                             Create Course
                         </button>
@@ -61,12 +67,12 @@ export default async function CoursesPage() {
                 </section>
 
                 <section>
-                    <h2 className="text-xl font-bold mb-4">
+                    <h2 className="text-xl font-extrabold mb-4">
                         All Courses ({sortedCourses.length})
                     </h2>
 
                     {sortedCourses.length === 0 ? (
-                        <p className="bg-white p-6 rounded-lg">
+                        <p className="mm-card p-6 text-[var(--mm-muted)]">
                             No courses found.
                         </p>
                     ) : (
@@ -79,20 +85,20 @@ export default async function CoursesPage() {
                                 return (
                                     <div
                                         key={course.id}
-                                        className="bg-white p-5 rounded-lg shadow"
+                                        className="mm-card p-5"
                                     >
                                         <div className="flex flex-wrap items-start justify-between gap-4">
                                             <div>
-                                                <h3 className="font-bold text-xl">
+                                                <h3 className="font-extrabold text-xl text-[var(--mm-ink)]">
                                                     {course.title}
                                                 </h3>
 
-                                                <p className="text-gray-600 mt-1">
+                                                <p className="text-[var(--mm-body-text)] mt-1">
                                                     {course.description ||
                                                         "No description"}
                                                 </p>
 
-                                                <p className="text-xs text-gray-400 mt-1">
+                                                <p className="text-xs text-[var(--mm-muted)] mt-1">
                                                     {lessonCount}{" "}
                                                     {lessonCount === 1
                                                         ? "lesson"
@@ -104,7 +110,7 @@ export default async function CoursesPage() {
                                             <div className="flex items-center gap-3">
                                                 <Link
                                                     href={`/dashboard/courses/${course.id}/lessons`}
-                                                    className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700"
+                                                    className="mm-btn-secondary text-sm py-2 px-4"
                                                 >
                                                     Manage Lessons
                                                 </Link>

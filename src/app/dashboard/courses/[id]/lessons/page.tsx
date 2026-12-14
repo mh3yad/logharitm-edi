@@ -35,23 +35,23 @@ export default async function LessonsPage({
     const sortedLessons = [...lessons].sort((a, b) => a.order - b.order);
 
     return (
-        <main className="min-h-screen bg-gray-100 p-8">
+        <main className="min-h-screen p-6 sm:p-8">
             <div className="max-w-5xl mx-auto space-y-8">
                 <div>
                     <Link
                         href="/dashboard/courses"
-                        className="text-blue-600 hover:underline"
+                        className="mm-btn-ghost text-sm py-1.5 px-3"
                     >
                         ← Back to Courses
                     </Link>
 
-                    <h1 className="text-3xl font-bold mt-4">
+                    <h1 className="text-3xl font-extrabold text-[var(--mm-ink)] mt-4">
                         {course.title} - Lessons
                     </h1>
                 </div>
 
-                <section className="bg-white p-6 rounded-xl shadow">
-                    <h2 className="text-xl font-bold mb-4">Add New Lesson</h2>
+                <section className="mm-card p-6">
+                    <h2 className="text-xl font-extrabold mb-4">Add New Lesson</h2>
 
                     <LessonForm
                         action={createLesson.bind(null, id)}
@@ -60,12 +60,12 @@ export default async function LessonsPage({
                 </section>
 
                 <section>
-                    <h2 className="text-xl font-bold mb-4">
+                    <h2 className="text-xl font-extrabold mb-4">
                         Lessons ({sortedLessons.length})
                     </h2>
 
                     {sortedLessons.length === 0 ? (
-                        <p className="bg-white p-6 rounded-lg">
+                        <p className="mm-card p-6 text-[var(--mm-muted)]">
                             No lessons found.
                         </p>
                     ) : (
@@ -73,15 +73,15 @@ export default async function LessonsPage({
                             {sortedLessons.map((lesson) => (
                                 <div
                                     key={lesson.id}
-                                    className="bg-white p-5 rounded-lg shadow"
+                                    className="mm-card p-5"
                                 >
                                     <div className="flex flex-wrap items-start justify-between gap-4">
                                         <div>
-                                            <h3 className="font-bold text-lg">
+                                            <h3 className="font-extrabold text-lg text-[var(--mm-ink)]">
                                                 {lesson.order}. {lesson.title}
                                             </h3>
 
-                                            <p className="text-sm text-gray-600 mt-1">
+                                            <p className="text-sm text-[var(--mm-body-text)] mt-1">
                                                 Status:{" "}
                                                 {lesson.isPublished
                                                     ? "Published"
@@ -90,7 +90,7 @@ export default async function LessonsPage({
                                             </p>
 
                                             {lesson.youtubeUrl && (
-                                                <p className="text-xs text-gray-500 mt-1">
+                                                <p className="text-xs text-[var(--mm-muted)] mt-1">
                                                     Video: {lesson.youtubeUrl}
                                                 </p>
                                             )}
@@ -109,8 +109,8 @@ export default async function LessonsPage({
                                                     type="submit"
                                                     className={
                                                         lesson.isPublished
-                                                            ? "border px-4 py-2 rounded-lg text-sm hover:bg-gray-50"
-                                                            : "bg-green-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-green-700"
+                                                            ? "mm-btn-ghost text-sm py-2 px-4"
+                                                            : "mm-btn-secondary text-sm py-2 px-4"
                                                     }
                                                 >
                                                     {lesson.isPublished
@@ -121,7 +121,7 @@ export default async function LessonsPage({
 
                                             <Link
                                                 href={`/dashboard/courses/${id}/lessons/${lesson.id}/edit`}
-                                                className="border px-4 py-2 rounded-lg text-sm hover:bg-gray-50"
+                                                className="mm-btn-ghost text-sm py-2 px-4"
                                             >
                                                 Edit
                                             </Link>

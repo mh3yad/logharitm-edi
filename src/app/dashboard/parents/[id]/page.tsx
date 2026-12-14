@@ -42,22 +42,22 @@ export default async function ParentDetailsPage({
     const availableStudents = students.filter((s) => !linkedIds.has(s.id));
 
     return (
-        <main className="min-h-screen bg-gray-100 p-8">
+        <main className="min-h-screen p-6 sm:p-8">
             <div className="max-w-5xl mx-auto space-y-8">
                 <section className="flex flex-wrap items-start justify-between gap-4">
                     <div>
                         <Link
                             href="/dashboard/parents"
-                            className="text-blue-600 hover:underline text-sm"
+                            className="mm-btn-ghost text-sm py-1.5 px-3"
                         >
                             ← All parents
                         </Link>
 
-                        <h1 className="text-3xl font-bold mt-2 mb-1">
+                        <h1 className="text-3xl font-extrabold text-[var(--mm-ink)] mt-3 mb-1">
                             {parent.name}
                         </h1>
 
-                        <p className="text-gray-600">{parent.email}</p>
+                        <p className="text-[var(--mm-body-text)]">{parent.email}</p>
                     </div>
 
                     <form action={deleteParent.bind(null, id)}>
@@ -68,8 +68,8 @@ export default async function ParentDetailsPage({
                     </form>
                 </section>
 
-                <section className="bg-white p-6 rounded-xl shadow">
-                    <h2 className="text-xl font-bold mb-4">
+                <section className="mm-card p-6">
+                    <h2 className="text-xl font-extrabold mb-4">
                         Edit Parent
                     </h2>
 
@@ -81,8 +81,8 @@ export default async function ParentDetailsPage({
                     />
                 </section>
 
-                <section className="bg-white p-6 rounded-xl shadow space-y-4">
-                    <h2 className="text-xl font-bold">
+                <section className="mm-card p-6 space-y-4">
+                    <h2 className="text-xl font-extrabold">
                         Linked Students ({linkedStudents.length})
                     </h2>
 
@@ -94,7 +94,7 @@ export default async function ParentDetailsPage({
                             <select
                                 name="studentId"
                                 required
-                                className="flex-1 border rounded-lg p-3"
+                                className="mm-input flex-1"
                             >
                                 <option value="">
                                     Select a student to link
@@ -108,7 +108,7 @@ export default async function ParentDetailsPage({
 
                             <button
                                 type="submit"
-                                className="bg-blue-600 text-white px-5 py-3 rounded-lg hover:bg-blue-700"
+                                className="mm-btn-primary text-sm"
                             >
                                 Link Student
                             </button>
@@ -116,7 +116,7 @@ export default async function ParentDetailsPage({
                     )}
 
                     {linkedStudents.length === 0 ? (
-                        <p className="text-gray-600">
+                        <p className="text-[var(--mm-muted)]">
                             No students linked to this parent yet.
                         </p>
                     ) : (
@@ -124,16 +124,16 @@ export default async function ParentDetailsPage({
                             {linkedStudents.map((student) => (
                                 <div
                                     key={student.id}
-                                    className="border rounded-lg p-4 flex items-center justify-between gap-4"
+                                    className="border border-[var(--mm-line)] bg-[#fffcf9] rounded-2xl p-4 flex items-center justify-between gap-4"
                                 >
                                     <div>
                                         <Link
                                             href={`/dashboard/students/${student.id}`}
-                                            className="font-bold text-blue-600 hover:underline"
+                                            className="font-bold text-[var(--mm-teal-deep)] hover:underline"
                                         >
                                             {student.name}
                                         </Link>
-                                        <p className="text-sm text-gray-600">
+                                        <p className="text-sm text-[var(--mm-body-text)]">
                                             {student.email}
                                         </p>
                                     </div>
@@ -147,7 +147,7 @@ export default async function ParentDetailsPage({
                                     >
                                         <button
                                             type="submit"
-                                            className="text-red-600 text-sm hover:underline"
+                                            className="text-[#c93b32] text-sm font-bold hover:underline"
                                         >
                                             Unlink
                                         </button>

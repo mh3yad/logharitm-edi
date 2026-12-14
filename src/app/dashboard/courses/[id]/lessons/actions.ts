@@ -6,6 +6,47 @@ import { requireAdmin } from "@/lib/guards";
 import { lessonSchema, type LessonData } from "@/lib/lesson-schema";
 import type { ActionState } from "@/lib/admin-users";
 
+function stripQuizBlocks(raw: unknown): unknown {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+        return raw;
+    }
+
+    const obj = raw as Record<string, unknown>;
+    if (!Array.isArray(obj.sections)) {
+        return raw;
+    }
+
+    const sections = obj.sections
+        .map((section) => {
+            if (!section || typeof section !== "object" || Array.isArray(section)) {
+                return section;
+            }
+            const sec = section as Record<string, unknown>;
+            if (!Array.isArray(sec.blocks)) {
+                return section;
+            }
+            const blocks = sec.blocks.filter(
+                (block) =>
+                    !(
+                        block &&
+                        typeof block === "object" &&
+                        !Array.isArray(block) &&
+                        (block as Record<string, unknown>).type === "quiz"
+                    )
+            );
+            return { ...sec, blocks };
+        })
+        .filter((section) => {
+            if (!section || typeof section !== "object" || Array.isArray(section)) {
+                return true;
+            }
+            const blocks = (section as Record<string, unknown>).blocks;
+            return !Array.isArray(blocks) || blocks.length > 0;
+        });
+
+    return { ...obj, sections };
+}
+
 function parseLessonJson(
     jsonContent: string
 ): { ok: true; data: LessonData } | { ok: false; error: string } {
@@ -23,7 +64,8 @@ function parseLessonJson(
         return { ok: false, error: "Invalid JSON format." };
     }
 
-    const validation = lessonSchema.safeParse(parsedJson);
+    const cleaned = stripQuizBlocks(parsedJson);
+    const validation = lessonSchema.safeParse(cleaned);
     if (!validation.success) {
         return {
             ok: false,

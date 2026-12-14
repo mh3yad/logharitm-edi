@@ -24,20 +24,20 @@ export default async function LessonExamsPage({
     }
 
     return (
-        <main className="min-h-screen bg-gray-100 p-8">
+        <main className="min-h-screen p-6 sm:p-8">
             <div className="max-w-5xl mx-auto space-y-6">
                 <Link
                     href={`/dashboard/courses/${id}/lessons`}
-                    className="text-blue-600 hover:underline"
+                    className="mm-btn-ghost text-sm py-1.5 px-3"
                 >
                     ← Back to Lessons
                 </Link>
 
-                <h1 className="text-3xl font-bold">
+                <h1 className="text-3xl font-extrabold text-[var(--mm-ink)]">
                     Exams · {lesson.title}
                 </h1>
 
-                <section className="bg-white p-6 rounded-xl shadow">
+                <section className="mm-card p-6">
                     <LessonExams
                         lessonId={lesson.id}
                         redirectTo={`/dashboard/courses/${id}/lessons/${lessonId}/exams`}

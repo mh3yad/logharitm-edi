@@ -62,14 +62,14 @@ export default async function ExamDetailPage({
     const total = countQuestions(exam.content);
 
     return (
-        <main className="min-h-screen bg-gray-100 p-8">
+        <main className="min-h-screen p-6 sm:p-8">
             <div className="max-w-5xl mx-auto space-y-6">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="space-y-2">
-                        <div className="flex gap-4 text-sm">
+                        <div className="flex gap-3 text-sm">
                             <Link
                                 href="/dashboard/exams"
-                                className="text-blue-600 hover:underline"
+                                className="mm-btn-ghost text-xs py-1.5 px-3"
                             >
                                 ← All exams
                             </Link>
@@ -77,16 +77,18 @@ export default async function ExamDetailPage({
                             {lesson && (
                                 <Link
                                     href={`/dashboard/courses/${lesson.courseId}/lessons/${lesson.id}/exams`}
-                                    className="text-blue-600 hover:underline"
+                                    className="mm-btn-ghost text-xs py-1.5 px-3"
                                 >
                                     All exams of this lesson
                                 </Link>
                             )}
                         </div>
 
-                        <h1 className="text-3xl font-bold">{exam.title}</h1>
+                        <h1 className="text-3xl font-extrabold text-[var(--mm-ink)]">
+                            {exam.title}
+                        </h1>
 
-                        <p className="text-gray-600">
+                        <p className="text-[var(--mm-body-text)]">
                             {course?.title ?? "Unknown course"} › {lesson?.title ?? "Unknown lesson"} · {total} questions
                         </p>
                     </div>
@@ -94,7 +96,7 @@ export default async function ExamDetailPage({
                     <div className="flex items-center gap-3">
                         <Link
                             href={`/dashboard/exams/${id}/edit`}
-                            className="border bg-white px-4 py-2 rounded-lg text-sm hover:bg-gray-50"
+                            className="mm-btn-ghost text-sm py-2 px-4"
                         >
                             Edit Exam
                         </Link>
@@ -108,8 +110,8 @@ export default async function ExamDetailPage({
                     </div>
                 </div>
 
-                <details className="bg-white p-6 rounded-xl shadow">
-                    <summary className="cursor-pointer text-xl font-bold select-none">
+                <details className="mm-card p-6">
+                    <summary className="cursor-pointer text-xl font-extrabold select-none">
                         Edit Exam (Inline)
                     </summary>
 
@@ -130,12 +132,12 @@ export default async function ExamDetailPage({
 
                 <form
                     action={saveAssignments.bind(null, id)}
-                    className="bg-white p-6 rounded-xl shadow space-y-4"
+                    className="mm-card p-6 space-y-4"
                 >
                     <div className="flex flex-wrap gap-3">
                         <button
                             type="submit"
-                            className="bg-blue-600 text-white px-5 py-3 rounded-lg hover:bg-blue-700"
+                            className="mm-btn-primary text-sm"
                         >
                             Save assignments
                         </button>
@@ -143,18 +145,18 @@ export default async function ExamDetailPage({
                         <button
                             type="submit"
                             formAction={assignCourseStudents.bind(null, id)}
-                            className="border px-5 py-3 rounded-lg hover:bg-gray-50"
+                            className="mm-btn-secondary text-sm"
                         >
                             Assign all students of this course
                         </button>
                     </div>
 
                     {students.length === 0 ? (
-                        <p className="text-gray-600">No students yet.</p>
+                        <p className="text-[var(--mm-muted)]">No students yet.</p>
                     ) : (
                         <div className="overflow-x-auto">
                             <table className="w-full text-left text-sm">
-                                <thead className="bg-gray-50">
+                                <thead className="bg-[var(--mm-soft)]">
                                     <tr>
                                         <th className="p-3 w-12">Assign</th>
                                         <th className="p-3">Student</th>

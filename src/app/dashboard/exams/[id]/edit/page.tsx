@@ -29,22 +29,22 @@ export default async function EditExamPage({
     const dueAtLocal = toDatetimeLocal(exam.dueAt);
 
     return (
-        <main className="min-h-screen bg-gray-100 p-8">
+        <main className="min-h-screen p-6 sm:p-8">
             <div className="max-w-3xl mx-auto space-y-6">
                 <div>
                     <Link
                         href={`/dashboard/exams/${id}`}
-                        className="text-blue-600 hover:underline text-sm"
+                        className="mm-btn-ghost text-sm py-1.5 px-3"
                     >
                         ← Back to Exam
                     </Link>
 
-                    <h1 className="text-3xl font-bold mt-2">
+                    <h1 className="text-3xl font-extrabold text-[var(--mm-ink)] mt-3">
                         Edit Exam: {exam.title}
                     </h1>
                 </div>
 
-                <section className="bg-white p-6 rounded-xl shadow">
+                <section className="mm-card p-6">
                     <ExamForm
                         courses={courseOptions}
                         action={updateExam.bind(null, id)}
